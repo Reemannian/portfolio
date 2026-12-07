@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رحلة الصاروخ – رياضيات الصف الخامس</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: playful space adventure for 10-year-olds, but the maths stays calm and readable.
+IDEA: a mission map — each planet is one question of the worksheet; the rocket travels as the student solves.
+PICTURE: the star map with five planets and a moving rocket; the question card is a sheet of graph paper.
+COLOUR and TYPE: night navy sky, planets in the house colours c1..c6, white graph-paper cards; Lalezar + Readex Pro.
+LAYOUT: one column, max 560px, helper robot fixed at the bottom with a speech bubble.
+*/
+:root{color-scheme:light;
+  --sky:#0e1a36;--sky2:#16264d;--ink:#17233f;--muted:#55627a;--paper:#fdfcf8;--grid:rgba(40,103,214,.08);
+  --c1:#e2553a;--c2:#2867d6;--c3:#169a68;--c4:#7d4ad6;--c5:#d98d0b;--c6:#d03a72;--hl:#ffd84d;
+  --f-head:'Lalezar',system-ui,sans-serif;--f-body:'Readex Pro',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:500 18px/1.7 var(--f-body);color:#fff;background:var(--sky);overflow-x:clip;min-height:100vh}
+#sky{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 70% 0%,#22386b 0%,var(--sky) 60%)}
+#sky i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
+.wrap{max-width:560px;margin:0 auto;padding:12px 16px 190px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 8px}
+.top h1{font:400 26px/1.2 var(--f-head);margin:0;letter-spacing:0}
+.ibtn{width:44px;height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);display:grid;place-items:center}
+.ibtn svg{width:22px;height:22px}
+.hidden{display:none!important}
+.credit{text-align:center;color:rgba(255,255,255,.6);font-size:14px;margin-top:20px}
+
+/* ---- map ---- */
+.mapcard{position:relative}
+.maphead{text-align:center;margin:4px 0 6px}
+.maphead h2{font:400 30px/1.2 var(--f-head);margin:0}
+.maphead p{margin:0;color:#c9d4ec;font-size:16px}
+#map{display:block;margin:0 auto;width:100%;height:auto;max-height:calc(100svh - 300px);min-height:330px}
+.planet{cursor:pointer}
+.planet text{font-family:var(--f-head);fill:#fff}
+.planet .pname{font-family:var(--f-body);font-weight:600;font-size:15px}
+.planet.locked{cursor:not-allowed}
+.planet.locked .body{filter:grayscale(1) brightness(.55)}
+.planet:focus-visible .ring{stroke:var(--hl);stroke-width:4}
+.starrow{font-size:16px;letter-spacing:2px}
+
+/* ---- question card ---- */
+.card{background-color:var(--paper);color:var(--ink);border-radius:18px;padding:16px 16px 18px;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.qtop{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.qtop .pl{width:40px;height:40px;flex:none}
+.qtop h2{font:400 24px/1.2 var(--f-head);margin:0}
+.qtop .back{margin-inline-start:auto}
+.prog{display:flex;gap:6px;margin:4px 0 12px}
+.prog i{flex:1;height:7px;border-radius:4px;background:#dfe6f2}
+.prog i.done{background:var(--c3)}.prog i.now{background:var(--ink)}
+.q{font-weight:600;font-size:19px;margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{border:2px solid #d5deec;background:#fff;border-radius:14px;padding:10px 12px;min-height:54px;text-align:right;font-weight:600;font-size:19px;color:var(--ink);transition:border-color .15s}
+.opt b{color:var(--c2);margin-inline-end:4px}
+.opt:hover{border-color:var(--c2)}
+.opt.good{border-color:var(--c3);background:#e6f5ee}
+.opt.bad{border-color:var(--c1);background:#fdecea}
+.opt:disabled{cursor:default}
+.num{width:76px;height:52px;border:0;border-bottom:3px solid var(--c2);border-radius:10px 10px 0 0;background:#fff;text-align:center;font:700 24px/1 var(--f-body);color:var(--ink);outline:none}
+.num.ok{border-color:var(--c3);color:var(--c3)}.num.no{border-color:var(--c1);color:var(--c1)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;font-weight:700;font-size:21px;vertical-align:middle;margin:0 2px}
+.frac>span:first-child{border-bottom:2.5px solid currentColor;padding:0 4px}
+.frac .num{width:62px;height:44px;font-size:21px}
+.frac.in>span:first-child{border:0;padding:0 0 4px;margin-bottom:4px;border-bottom:3px solid var(--ink)}
+.pair{display:flex;gap:10px;flex-wrap:wrap}
+.choice{border:2px solid #d5deec;background:#fff;border-radius:14px;padding:8px 16px;font-weight:700;font-size:19px;color:var(--ink);min-height:50px}
+.choice[aria-pressed=true]{border-color:var(--c2);background:var(--c2);color:#fff}
+.go{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;background:var(--c2);color:#fff;font:400 22px/1 var(--f-head);padding:14px 26px;min-height:52px}
+.btn.alt{background:#fff;color:var(--c2);border:2px solid var(--c2)}
+.btn.green{background:var(--c3)}
+.fb{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:17px;font-weight:500}
+.fb:empty{display:none}
+.fb.ok{background:#e6f5ee;color:#0f6b48}.fb.bad{background:#fdecea;color:#a3321f}.fb.tip{background:#fff6d6;color:#6b4e00}
+.tree{display:block;margin:4px auto 10px;max-width:260px;width:100%;height:auto}
+.tree text{font-family:var(--f-head)}
+
+/* factors & highlighting */
+.frow{display:flex;align-items:center;gap:10px;margin:10px 0}
+.frow .lbl{font:400 28px/1 var(--f-head);min-width:44px;text-align:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{min-width:46px;height:46px;padding:0 10px;border-radius:999px;border:0;background:var(--c,var(--c2));color:#fff;font:700 22px/1 var(--f-body);display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);position:relative}
+.chip.sel{outline:4px solid var(--hl);outline-offset:2px}
+.chip.used{box-shadow:0 0 0 5px var(--hl);opacity:.55}
+.times{font-weight:700;color:var(--muted)}
+.common{margin-top:10px;border:2px dashed var(--c5);border-radius:14px;padding:10px;min-height:66px;background:#fffaf0}
+.common h3{margin:0 0 6px;font-size:16px;color:#7a5200}
+.common .chips{min-height:46px}
+.calc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:20px;margin-top:12px}
+
+/* summary & certificate */
+.sum{text-align:center}
+.bigstars{font-size:46px;letter-spacing:6px;line-height:1.2}
+.bigstars .off{opacity:.2}
+.sum h2{font:400 30px/1.2 var(--f-head);margin:4px 0}
+.sum p{margin:6px 0}
+.say{background:#eef4ff;border-radius:12px;padding:10px 12px;font-weight:600;color:#1d3f7c;text-align:right}
+.cert{text-align:center;border:3px double var(--c5)}
+.cert h2{font:400 34px/1.2 var(--f-head);margin:4px 0;color:var(--c2)}
+.cert .nm{font:400 32px/1.3 var(--f-head);color:var(--c6)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:17px}
+td,th{padding:8px 6px;border-bottom:1px solid #dfe6f2;text-align:right}
+td:last-child,th:last-child{text-align:left;white-space:nowrap}
+
+/* helper robot */
+#helper{position:fixed;inset-inline:0;bottom:0;z-index:20;display:flex;align-items:flex-end;gap:10px;max-width:560px;margin:0 auto;padding:0 12px 10px;pointer-events:none}
+#robot{width:84px;height:96px;flex:none;pointer-events:auto}
+.bubble{flex:1;background:#fff;color:var(--ink);border-radius:16px 16px 4px 16px;padding:10px 14px;font-size:16px;font-weight:500;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:auto;position:relative;margin-bottom:22px}
+.bubble.ok{background:#e6f5ee}.bubble.tip{background:#fff6d6}.bubble.bad{background:#fdecea}
+.hint{display:inline-block;margin-top:6px;border:0;background:var(--c5);color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px}
+
+/* name modal */
+.modal{position:fixed;inset:0;z-index:40;background:rgba(5,10,25,.7);display:grid;place-items:center;padding:16px}
+.modal .card{width:100%;max-width:400px;text-align:center}
+.modal h2{font:400 32px/1.2 var(--f-head);margin:0 0 4px;color:var(--c2)}
+.modal input{width:100%;height:54px;border:2px solid #d5deec;border-radius:14px;padding:0 14px;font-size:20px;font-weight:600;margin-top:10px;color:var(--ink);background:#fff}
+.err{color:var(--c1);font-size:15px;min-height:24px;margin:4px 0 0}
+.modal svg{width:110px;height:120px}
+.spark{position:fixed;z-index:60;font:400 26px/1 var(--f-head);pointer-events:none}
+@media (max-width:380px){.opts{grid-template-columns:1fr}.btn{font-size:20px;padding:12px 20px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<div class="wrap">
+  <div class="top">
+    <button class="ibtn" id="mapBtn" aria-label="خريطة الرحلة"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+    <h1>رحلة الصاروخ</h1>
+    <button class="ibtn" id="soundBtn" aria-label="الصوت مفعّل" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><g id="waves"><path d="M16 9a4 4 0 010 6"/><path d="M18.5 6.5a8 8 0 010 11"/></g></svg></button>
+  </div>
+  <main id="app"></main>
+  <footer class="credit">إعداد: أ. ريم</footer>
+</div>
+
+<div id="helper" class="hidden">
+  <svg id="robot" viewBox="0 0 84 96" aria-hidden="true"></svg>
+  <div class="bubble" id="bubble" aria-live="polite"></div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="card" id="mcard">
+    <svg viewBox="0 0 84 96" id="mrobot" aria-hidden="true"></svg>
+    <h2>أهلًا بك يا رائد الفضاء!</h2>
+    <p style="margin:0">أنا روبو، سأرافقك في رحلة بين كواكب الرياضيات. ما اسمك؟</p>
+    <form id="nameForm" novalidate>
+      <input id="nameIn" autocomplete="given-name" aria-label="اسمك" placeholder="اكتب اسمك هنا">
+      <p class="err" id="nameErr" aria-live="polite"></p>
+      <button class="btn" type="submit" style="width:100%">لنبدأ</button>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const en=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+const val=el=>{const t=en(el.value).replace(/\D/g,'');return t===''?null:+t};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fr=(n,d)=>`<span class="frac"><span>${ar(n)}</span><span>${ar(d)}</span></span>`;
+const X=a=>a.map(ar).join(' × ');
+const starsTxt=n=>n===1?'نجمة واحدة':n===2?'نجمتان':ar(n)+(n<=10?' نجوم':' نجمة');
+
+/* ---------- motion ---------- */
+const G=window.gsap||null;let RM=!G||matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(G)G.defaults({ease:'power3.out',duration:.45});
+const live=()=>G&&!RM;
+function shake(el){if(live()&&el)G.fromTo(el,{x:-8},{x:0,duration:.55,ease:'elastic.out(1,.3)'})}
+function burst(el){
+  if(!live()||!el)return;const r=el.getBoundingClientRect(),syms=['×','÷','=','٢','٣','٥','٧','★'];
+  for(let j=0;j<14;j++){const s=document.createElement('span');s.className='spark';s.textContent=syms[j%8];
+    s.style.left=(r.left+r.width/2)+'px';s.style.top=(r.top+30)+'px';s.style.color='var(--c'+(1+j%6)+')';document.body.appendChild(s);
+    const a=Math.random()*Math.PI*2,d=60+Math.random()*80;
+    G.fromTo(s,{x:0,y:0,scale:.4,autoAlpha:1},{x:Math.cos(a)*d,y:Math.sin(a)*d-30,scale:1.2,autoAlpha:0,duration:1,ease:'power2.out',onComplete:()=>s.remove()})}
+}
+let viewT=null;
+function view(el,where){
+  if(!el)return;clearTimeout(viewT);
+  viewT=setTimeout(()=>{const r=el.getBoundingClientRect(),bar=($('#helper').offsetHeight||100)+12,vh=innerHeight;
+    if(where==='top'){scrollBy({top:r.top-12,behavior:live()?'smooth':'auto'});return}
+    if(r.top>=12&&r.bottom<=vh-bar)return;
+    const dy=r.height>vh-bar-12?r.top-12:r.bottom-(vh-bar);scrollBy({top:dy,behavior:live()?'smooth':'auto'})},120);
+}
+
+/* ---------- sound ---------- */
+let AC=null,soundOn=true;
+function tone(fs,dur,type,vol){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime;fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;const st=t0+i*dur;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(vol||.14,st+.01);g.gain.exponentialRampToValueAtTime(.001,st+dur*1.8);o.connect(g);g.connect(AC.destination);o.start(st);o.stop(st+dur*2)})}catch(e){}}
+const sfx={ok:()=>tone([660,990],.08),bad:()=>tone([240,190],.11,'triangle',.12),win:()=>tone([523,659,784,1047],.1),fly:()=>tone([300,420,560,700],.06,'sawtooth',.05)};
+$('#soundBtn').addEventListener('click',()=>{soundOn=!soundOn;const b=$('#soundBtn');b.setAttribute('aria-pressed',soundOn);b.setAttribute('aria-label',soundOn?'الصوت مفعّل':'الصوت متوقف');$('#waves').style.display=soundOn?'':'none';if(soundOn)sfx.ok()});
+
+/* ---------- sky ---------- */
+{let h='',s=7;const rnd=()=>(s=(s*9301+49297)%233280)/233280;for(let i=0;i<90;i++){const z=rnd()<.15?3:2;h+=`<i style="left:${rnd()*100}%;top:${rnd()*100}%;width:${z}px;height:${z}px;opacity:${.3+rnd()*.7}"></i>`}$('#sky').innerHTML=h}
+
+/* ---------- robot ---------- */
+const ROBOT=`<g id="rb"><line x1="42" y1="6" x2="42" y2="18" stroke="#9fb3d9" stroke-width="3"/><circle cx="42" cy="6" r="5" fill="#e2553a"/>
+<rect x="16" y="16" width="52" height="38" rx="14" fill="#e8eef9" stroke="#9fb3d9" stroke-width="2.5"/>
+<rect x="23" y="23" width="38" height="24" rx="9" fill="#17233f"/>
+<g class="eyes"><circle cx="34" cy="35" r="4.5" fill="#5fe0b0"/><circle cx="50" cy="35" r="4.5" fill="#5fe0b0"/></g>
+<path d="M36 42q6 4 12 0" stroke="#5fe0b0" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<rect x="10" y="30" width="7" height="12" rx="3" fill="#2867d6"/><rect x="67" y="30" width="7" height="12" rx="3" fill="#2867d6"/>
+<rect x="24" y="56" width="36" height="26" rx="10" fill="#2867d6"/><circle cx="42" cy="68" r="5" fill="#ffd84d"/>
+<rect x="18" y="60" width="7" height="16" rx="3.5" fill="#9fb3d9"/><rect x="59" y="60" width="7" height="16" rx="3.5" fill="#9fb3d9"/>
+<rect x="29" y="82" width="9" height="10" rx="3" fill="#17233f"/><rect x="46" y="82" width="9" height="10" rx="3" fill="#17233f"/></g>`;
+$('#robot').innerHTML=ROBOT;$('#mrobot').innerHTML=ROBOT;
+
+/* ---------- content (numbers differ from the test and the paper worksheets) ---------- */
+const TREE=`<svg class="tree" viewBox="0 0 260 175" role="img" aria-label="شجرة تحليل العدد ٦٣: فرعان ٩ ودائرة فارغة، و٩ يتفرع إلى ٣ و٣">
+<g stroke="#2867d6" stroke-width="2.4"><line x1="130" y1="36" x2="80" y2="84"/><line x1="130" y1="36" x2="180" y2="84"/><line x1="80" y1="100" x2="52" y2="140"/><line x1="80" y1="100" x2="108" y2="140"/></g>
+<rect x="102" y="6" width="56" height="34" rx="8" fill="#fff" stroke="#2867d6" stroke-width="2.4"/><text x="130" y="32" text-anchor="middle" font-size="24" fill="#17233f">٦٣</text>
+<rect x="56" y="82" width="48" height="34" rx="8" fill="#fff" stroke="#2867d6" stroke-width="2.4"/><text x="80" y="108" text-anchor="middle" font-size="24" fill="#17233f">٩</text>
+<circle cx="180" cy="99" r="18" fill="#fff6d6" stroke="#d98d0b" stroke-width="2.6" stroke-dasharray="5 4"/><text x="180" y="108" text-anchor="middle" font-size="24" fill="#d98d0b">؟</text>
+<circle cx="52" cy="152" r="18" fill="#d98d0b"/><text x="52" y="161" text-anchor="middle" font-size="24" fill="#fff">٣</text>
+<circle cx="108" cy="152" r="18" fill="#d98d0b"/><text x="108" y="161" text-anchor="middle" font-size="24" fill="#fff">٣</text></svg>`;
+
+const PLANETS=[
+ {name:'كوكب العوامل',color:'var(--c1)',x:250,y:520,qs:[
+  {t:'mcq',q:'هذه شجرة تحليل العدد ٦٣. ما العدد الذي يجب وضعه في الدائرة ليكون التحليل صحيحًا؟',fig:TREE,opts:['٦','٧','٨','٩'],a:1,
+   hint:'ابحث عن العدد الذي إذا ضربته في ٩ يكون الناتج ٦٣.',why:{0:'٩ × ٦ = ٥٤ وليس ٦٣.',2:'٩ × ٨ = ٧٢ وليس ٦٣.',3:'٩ × ٩ = ٨١ وليس ٦٣.'},ok:'٩ × ٧ = ٦٣، و٧ عدد أولي.'},
+  {t:'mcq',q:'من عوامل العدد ١٤:',opts:['٧','٢','١٤','جميع ما سبق'],a:3,
+   hint:'العامل يقسم ١٤ دون باقٍ. جرّب كل خيار.',why:{0:'صحيح أن ٧ عامل، لكن انظر إلى الخيارات الأخرى أيضًا.',1:'صحيح أن ٢ عامل، لكن انظر إلى الخيارات الأخرى أيضًا.',2:'صحيح أن ١٤ عامل، لكن انظر إلى الخيارات الأخرى أيضًا.'},ok:'عوامل ١٤ هي ١ ، ٢ ، ٧ ، ١٤.'},
+  {t:'mcq',q:'العدد الأولي فيما يلي هو:',opts:['٢١','٢٥','٢٩','٣٣'],a:2,
+   hint:'العدد الأولي له عاملان فقط: ١ والعدد نفسه.',why:{0:'٢١ = ٣ × ٧، فله أكثر من عاملين.',1:'٢٥ = ٥ × ٥، فآحاده ٥ ويقبل القسمة على ٥.',3:'٣٣ = ٣ × ١١، فله أكثر من عاملين.'},ok:'٢٩ لا يقبل القسمة إلا على ١ و ٢٩.'},
+  {t:'mcq',q:'من مضاعفات العدد ٧:',opts:['١','١٧','٢١','٢٧'],a:2,
+   hint:'المضاعف هو ناتج ضرب ٧ في عدد: ٧ ، ١٤ ، ...',why:{0:'١ عامل من عوامل ٧ وليس مضاعفًا له.',1:'١٧ ÷ ٧ = ٢ والباقي ٣.',3:'٢٧ ÷ ٧ = ٣ والباقي ٦.'},ok:'٧ × ٣ = ٢١.'},
+  {t:'mcq',q:'تحليل العدد ٤٠ إلى عوامله الأولية هو:',opts:['٤ × ١٠','٢ × ٢ × ١٠','٢ × ٢ × ٢ × ٥','٥ × ٨'],a:2,
+   hint:'كل العوامل يجب أن تكون أعدادًا أولية.',why:{0:'٤ و ١٠ ليسا عددين أوليين.',1:'١٠ ليس عددًا أوليًا (١٠ = ٢ × ٥).',3:'٨ ليس عددًا أوليًا (٨ = ٢ × ٢ × ٢).'},ok:'كل العوامل أولية: ٢ × ٢ × ٢ × ٥ = ٤٠.'}
+ ]},
+ {name:'كوكب أكمل',color:'var(--c5)',x:110,y:430,qs:[
+  {t:'num',q:'العدد الأولي الوحيد الزوجي هو العدد',a:[2],hint:'فكّر في أصغر عدد أولي.',bad:'كل عدد زوجي غير ٢ يقبل القسمة على ٢، فله أكثر من عاملين.',ok:'٢ هو العدد الأولي الزوجي الوحيد.'},
+  {t:'pick',q:'_____ هو حاصل ضرب العوامل الأولية المشتركة وغير المشتركة لعددين.',opts:['ع.م.أ','م.م.أ'],a:1,hint:'عندما نضرب كل العوامل نحصل على عدد كبير يقبل القسمة على العددين.',bad:'ع.م.أ نضرب فيه العوامل المشتركة فقط.',ok:'المضاعف المشترك الأصغر (م.م.أ).'},
+  {t:'frac',q:`مقلوب الكسر ${fr(4,9)} هو:`,n:9,d:4,exact:true,hint:'نبدّل مكان البسط والمقام.',bad:'في المقلوب يصبح المقام بسطًا والبسط مقامًا.',ok:'مقلوب ٤ على ٩ هو ٩ على ٤.'},
+  {t:'num',q:'أكمل النمط: ٥ ، ١٠ ، ١٥ ،',a:[20,25,30],hint:'هذه مضاعفات العدد ٥.',bad:'الأعداد هي مضاعفات العدد ٥.',ok:'٢٠ ، ٢٥ ، ٣٠ مضاعفات العدد ٥.'}
+ ]},
+ {name:'كوكب الكسور',color:'var(--c6)',x:250,y:330,qs:[
+  {t:'frac',q:`${fr(3,4)} × ${fr(2,5)} =`,n:6,d:20,hint:'اضرب البسط في البسط، والمقام في المقام.',bad:'البسط: ٣ × ٢ ، والمقام: ٤ × ٥.',ok:'٣ × ٢ = ٦ و ٤ × ٥ = ٢٠، والناتج ٦ على ٢٠ ويساوي ٣ على ١٠.'},
+  {t:'frac',q:`${fr(1,3)} × ${fr(3,8)} =`,n:3,d:24,hint:'اضرب البسط في البسط، والمقام في المقام.',bad:'البسط: ١ × ٣ ، والمقام: ٣ × ٨.',ok:'١ × ٣ = ٣ و ٣ × ٨ = ٢٤، والناتج ٣ على ٢٤ ويساوي ١ على ٨.'},
+  {t:'num',q:'نصف الـ ١٨ =',a:[9],hint:'النصف يعني أن نقسم على ٢.',bad:'نصف العدد = العدد ÷ ٢.',ok:'١٨ ÷ ٢ = ٩.'}
+ ]},
+ {name:'كوكب ع.م.أ',color:'var(--c3)',x:115,y:225,qs:[{t:'gl',kind:'gcf',A:18,B:30,fa:[2,3,3],fb:[2,3,5]}]},
+ {name:'كوكب م.م.أ',color:'var(--c4)',x:240,y:110,qs:[{t:'gl',kind:'lcm',A:6,B:10,fa:[2,3],fb:[2,5]}]}
+];
+const FACT_OPTS={
+ 18:{opts:['٢ × ٩','٢ × ٣ × ٣','٣ × ٦','١ × ١٨'],a:1,why:{0:'٩ ليس عددًا أوليًا (٩ = ٣ × ٣).',2:'٦ ليس عددًا أوليًا (٦ = ٢ × ٣).',3:'١ ليس عددًا أوليًا، و١٨ ليس أوليًا.'}},
+ 30:{opts:['٥ × ٦','٣ × ١٠','٢ × ٣ × ٥','٢ × ١٥'],a:2,why:{0:'٦ ليس عددًا أوليًا (٦ = ٢ × ٣).',1:'١٠ ليس عددًا أوليًا (١٠ = ٢ × ٥).',3:'١٥ ليس عددًا أوليًا (١٥ = ٣ × ٥).'}},
+ 6:{opts:['١ × ٦','٢ × ٣','٢ × ٢ × ٣','٣ × ٣'],a:1,why:{0:'١ ليس عددًا أوليًا، و٦ ليس أوليًا.',2:'٢ × ٢ × ٣ = ١٢ وليس ٦.',3:'٣ × ٣ = ٩ وليس ٦.'}},
+ 10:{opts:['٢ × ٥','١ × ١٠','٢ × ٢ × ٥','٥ × ٥'],a:0,why:{1:'١ ليس عددًا أوليًا، و١٠ ليس أوليًا.',2:'٢ × ٢ × ٥ = ٢٠ وليس ١٠.',3:'٥ × ٥ = ٢٥ وليس ١٠.'}}
+};
+const FC={2:'var(--c1)',3:'var(--c5)',5:'var(--c4)',7:'var(--c3)'};
+
+/* ---------- state ---------- */
+const S={name:'',done:[],cur:-1,qi:0,slips:0,hintUsed:false,res:[]};
+const PRAISE=()=>pick(['عمل رائع!','إجابة ممتازة!','برافو!','تفكير ذكي!','رائع!']);
+function say(html,type){const b=$('#bubble');b.className='bubble'+(type?' '+type:'');
+  if(type==='ok'){sfx.ok();html='<b>'+PRAISE().replace('!',Math.random()<.4&&S.name?' يا '+esc(S.name)+'!':'!')+'</b> '+html;if(live())G.fromTo('#rb',{y:0},{y:-14,duration:.22,yoyo:true,repeat:1,ease:'power2.out'})}
+  else if(type==='bad'){sfx.bad();if(live())G.fromTo('#rb',{rotation:-8,transformOrigin:'42px 60px'},{rotation:0,duration:.6,ease:'elastic.out(1,.3)'})}
+  b.innerHTML=html+(hintFn?'<br><button class="hint" id="hintB">ساعدني يا روبو</button>':'');}
+let hintFn=null;
+function hintBtn(fn){hintFn=fn;const b=$('#bubble');if(!b.querySelector('.hint'))b.insertAdjacentHTML('beforeend','<br><button class="hint" id="hintB">ساعدني يا روبو</button>')}
+document.addEventListener('click',e=>{if(e.target.id==='hintB'&&hintFn){const t=hintFn();if(S.hintUsed){S.slips++}S.hintUsed=true;say(t,'tip')}});
+const starsFor=s=>s===0?3:s<=2?2:1;
+
+/* ---------- name ---------- */
+if(live())G.from('#mcard',{y:-window.innerHeight,duration:1.1,ease:'bounce.out'});
+$('#nameForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#nameIn').value.trim();
+  if(!v){$('#nameErr').textContent='اكتب اسمك أولًا حتى نبدأ الرحلة.';shake($('#nameIn'));return}
+  S.name=v;$('#modal').classList.add('hidden');$('#helper').classList.remove('hidden');showMap(true)});
+
+/* ---------- map ---------- */
+const PATH='M250 520 C 180 500, 130 470, 110 430 S 200 360, 250 330 S 130 260, 115 225 S 200 140, 240 110';
+function planetSVG(p,i){const locked=i>S.done.length,done=S.done[i]!=null;
+  const st=done?'★'.repeat(S.res[i].stars)+'<tspan opacity=".3">'+'★'.repeat(3-S.res[i].stars)+'</tspan>':'';
+  return `<g class="planet ${locked?'locked':''}" data-i="${i}" tabindex="${locked?-1:0}" role="button" aria-label="${p.name}${locked?' (مقفل)':done?' ، '+starsTxt(S.res[i].stars):''}" transform="translate(${p.x} ${p.y})">
+   <g class="body"><circle r="34" fill="${p.color}"/><ellipse rx="52" ry="11" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="3" transform="rotate(-18)"/>
+   <circle cx="-11" cy="-12" r="8" fill="#fff" opacity=".22"/><circle cx="12" cy="10" r="5" fill="#000" opacity=".12"/></g>
+   <circle class="ring" r="40" fill="none" stroke="transparent" stroke-width="2"/>
+   <text y="11" text-anchor="middle" font-size="30">${ar(i+1)}</text>
+   <text class="pname" y="${i%2?56:56}" text-anchor="middle">${p.name}</text>
+   ${done?`<text y="76" text-anchor="middle" font-size="16" fill="#ffd84d" font-family="Readex Pro">${st}</text>`:''}
+   ${locked?'<g transform="translate(0 -50)" fill="none" stroke="#c9d4ec" stroke-width="2.4"><rect x="-8" y="-2" width="16" height="12" rx="2" fill="#c9d4ec"/><path d="M-5 -2v-4a5 5 0 0110 0v4"/></g>':''}</g>`}
+const ROCKET='<g id="rocket"><g transform="rotate(-35)"><path d="M0 -26 C 10 -16, 11 6, 7 16 L -7 16 C -11 6, -10 -16, 0 -26Z" fill="#fdfcf8"/><circle cy="-6" r="5" fill="#2867d6" stroke="#9fb3d9" stroke-width="2"/><path d="M-7 8 L-15 20 L-7 16Z M7 8 L15 20 L7 16Z" fill="#e2553a"/><path id="flame" d="M-5 17 Q0 34 5 17Z" fill="#ffd84d"/></g></g>';
+function showMap(first){
+  S.cur=-1;const all=S.done.length===PLANETS.length;
+  $('#app').innerHTML=`<div class="mapcard"><div class="maphead"><h2>${all?'وصلت إلى نهاية الرحلة!':'خريطة الرحلة'}</h2><p>${all?'افتح شهادتك أو أعد زيارة أي كوكب.':'اضغط على الكوكب المضيء لتهبط عليه وتحلّ مهمته.'}</p></div>
+   <svg id="map" viewBox="0 30 360 590" aria-label="خريطة الكواكب">
+    <path d="${PATH}" fill="none" stroke="#9fb3d9" stroke-opacity=".5" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+    <g transform="translate(300 585)"><circle r="60" fill="#2c4a8a" opacity=".5"/></g>
+    ${PLANETS.map(planetSVG).join('')}${ROCKET}</svg>
+   ${all?'<div class="go" style="justify-content:center"><button class="btn green" id="certB">افتح شهادتي</button></div>':''}</div>`;
+  const idx=Math.min(S.done.length,PLANETS.length-1),target=all?{x:180,y:40}:PLANETS[idx],prev=S.done.length?PLANETS[S.done.length-1]:{x:300,y:585};
+  const r=$('#rocket');const place=(p,dx=0)=>r.setAttribute('transform',`translate(${p.x+dx} ${p.y-48})`);
+  if(live()&&!first&&S.done.length){const o={x:prev.x,y:prev.y};place(prev);sfx.fly();G.to(o,{x:target.x,y:target.y,duration:1.4,ease:'power2.inOut',onUpdate:()=>place(o)})}
+  else place(target);
+  if(live()){G.fromTo('#flame',{scaleY:.7,transformOrigin:'0 17px'},{scaleY:1.3,duration:.18,repeat:-1,yoyo:true,ease:'none'});if(first)G.from('.planet',{scale:0,transformOrigin:'center',duration:.5,stagger:.08,ease:'back.out(1.8)'})}
+  $$('.planet').forEach(g=>{const go=()=>{const i=+g.dataset.i;if(i>S.done.length){say('هذا الكوكب مقفل. أنهِ الكوكب المضيء أولًا.','bad');return}startPlanet(i)};g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
+  if($('#certB')){$('#certB').onclick=cert;view($('#certB'))}
+  hintFn=null;
+  say(all?`أحسنت يا ${esc(S.name)}! زرت كل الكواكب.`:first?`مرحبًا يا ${esc(S.name)}! أمامنا خمسة كواكب، وكل كوكب فيه مهمة. لنبدأ من الكوكب رقم ١.`:`انطلقنا! الكوكب التالي ينتظرك يا ${esc(S.name)}.`);
+  scrollTo({top:0});
+}
+$('#mapBtn').onclick=()=>{if(S.name)showMap(false)};
+
+/* ---------- planet / questions ---------- */
+function startPlanet(i){S.cur=i;S.qi=0;S.slips=0;renderQ()}
+function shell(inner,title){const p=PLANETS[S.cur],n=p.qs.length;
+  return `<section class="card" id="qcard"><div class="qtop"><svg class="pl" viewBox="-40 -40 80 80" aria-hidden="true"><circle r="30" fill="${p.color}"/><ellipse rx="38" ry="8" fill="none" stroke="${p.color}" stroke-width="3" transform="rotate(-18)"/></svg>
+   <h2>${p.name}</h2></div>${n>1?`<div class="prog" aria-label="السؤال ${ar(S.qi+1)} من ${ar(n)}">${p.qs.map((_,k)=>`<i class="${k<S.qi?'done':k===S.qi?'now':''}"></i>`).join('')}</div>`:''}${title?`<p class="q" style="color:var(--muted);font-size:16px;margin-bottom:4px">${title}</p>`:''}${inner}<p class="fb" id="fb" aria-live="polite"></p><div class="go" id="go"></div></section>`}
+function nextQ(){const p=PLANETS[S.cur];S.qi++;if(S.qi<p.qs.length)renderQ();else planetDone()}
+function okDone(msg){hintFn=null;const fbx=$('#fb');fbx.className='fb ok';fbx.textContent=msg;say(msg,'ok');
+  $('#go').innerHTML=`<button class="btn green" id="nxt">${S.qi+1<PLANETS[S.cur].qs.length?'السؤال التالي':'أنهيت المهمة'}</button>`;$('#nxt').onclick=nextQ;$('#nxt').focus({preventScroll:true});burst($('#fb'));view($('#go'))}
+function bad(msg){S.slips++;const fbx=$('#fb');fbx.className='fb bad';fbx.textContent=msg;say(msg+' حاول مرة أخرى.','bad');shake($('#qcard'));view($('#fb'))}
+function renderQ(){
+  const q=PLANETS[S.cur].qs[S.qi];S.hintUsed=false;hintFn=null;
+  if(q.t==='gl')return renderGL(q,0);
+  let inner='<p class="q">'+q.q+'</p>';
+  if(q.t==='mcq')inner+=(q.fig||'')+'<div class="opts">'+q.opts.map((o,j)=>`<button class="opt" data-j="${j}"><b>${'أبجد'[j]})</b> ${o}</button>`).join('')+'</div>';
+  if(q.t==='pick')inner='<p class="q">'+q.q.replace('_____','<span style="border-bottom:3px dotted var(--c2);min-width:70px;display:inline-block">&nbsp;</span>')+'</p><div class="pair">'+q.opts.map((o,j)=>`<button class="choice" data-j="${j}" aria-pressed="false">${o}</button>`).join('')+'</div>';
+  if(q.t==='num')inner='<p class="q">'+q.q+' '+q.a.map((_,k)=>`<input class="num" inputmode="numeric" autocomplete="off" aria-label="الفراغ ${ar(k+1)}">`).join(' ، ')+'</p>';
+  if(q.t==='frac')inner=`<p class="q">${q.q} <span class="frac in"><span><input class="num" id="fn" inputmode="numeric" autocomplete="off" aria-label="البسط"></span><span><input class="num" id="fd" inputmode="numeric" autocomplete="off" aria-label="المقام"></span></span></p>`;
+  $('#app').innerHTML=shell(inner,'');
+  const go=$('#go');
+  if(q.t==='mcq'){ $$('.opt').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(j===q.a){b.classList.add('good');$$('.opt').forEach(x=>x.disabled=true);okDone(q.ok)}else{b.classList.add('bad');b.disabled=true;bad(q.why[j]||'ليست هذه الإجابة.')}}) }
+  else if(q.t==='pick'){ $$('.choice').forEach(b=>b.onclick=()=>{$$('.choice').forEach(x=>x.setAttribute('aria-pressed',x===b));const j=+b.dataset.j;if(j===q.a){$$('.choice').forEach(x=>x.disabled=true);okDone(q.ok)}else bad(q.bad)}) }
+  else{
+    go.innerHTML='<button class="btn" id="chk">تحقّق</button>';
+    $$('.num').forEach(i=>i.addEventListener('input',()=>{const v=i.value.replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);if(v!==i.value)i.value=v;i.classList.remove('ok','no')}));
+    $$('.num').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')$('#chk')&&$('#chk').click()}));
+    $('#chk').onclick=()=>{
+      const ins=$$('.num');if(ins.some(i=>val(i)===null)){const f=$('#fb');f.className='fb tip';f.textContent='اكتب إجابتك في كل الفراغات أولًا.';view(f);return}
+      let good;
+      if(q.t==='num'){good=true;ins.forEach((i,k)=>{const g=val(i)===q.a[k];i.classList.add(g?'ok':'no');if(!g)good=false})}
+      else{const n=val($('#fn')),d=val($('#fd'));good=q.exact?(n===q.n&&d===q.d):(d>0&&n*q.d===d*q.n);
+        if(!good&&!q.exact&&d>0&&n===q.n&&d!==q.d)good=false;ins.forEach(i=>i.classList.add(good?'ok':'no'))}
+      if(good){ins.forEach(i=>i.readOnly=true);go.innerHTML='';okDone(q.ok)}else bad(q.bad)};
+  }
+  say(S.qi===0?`هبطنا على ${PLANETS[S.cur].name}! أجب عن مهمته.`:'السؤال التالي، ركّز جيدًا.');hintBtn(()=>q.hint);
+  if(live())G.from('#qcard',{y:24,autoAlpha:0,duration:.45});
+  view($('#qcard'),'top');
+}
+
+/* ---------- GCF / LCM by factorization: 4 steps ---------- */
+function renderGL(q,step,st){
+  st=st||{common:[],usedA:[],usedB:[],sel:null};
+  const name=q.kind==='gcf'?'العامل المشترك الأكبر (ع.م.أ)':'المضاعف المشترك الأصغر (م.م.أ)';
+  const title=`جد ${name} للعددين ${ar(q.A)} و ${ar(q.B)} بالتحليل.`;
+  const steps=['حلّل العدد '+ar(q.A),'حلّل العدد '+ar(q.B),'ظلّل العوامل المشتركة','احسب الناتج'];
+  const stepper=`<div class="prog" aria-label="الخطوة ${ar(step+1)} من ٤">${steps.map((_,k)=>`<i class="${k<step?'done':k===step?'now':''}"></i>`).join('')}</div>`;
+  const chips=(f,row,used)=>f.map((p,k)=>`<button class="chip ${used.includes(k)?'used':''}" style="--c:${FC[p]}" data-r="${row}" data-k="${k}" aria-label="${ar(p)}" ${used.includes(k)||step!==2?'disabled':''}>${ar(p)}</button>`).join('<span class="times">×</span>');
+  let inner=`<p class="q">${title}</p>${stepper}<p class="q" style="color:var(--c2)">الخطوة ${ar(step+1)}: ${steps[step]}</p>`;
+  if(step<2){const n=step?q.B:q.A,F=FACT_OPTS[n];
+    if(step===1)inner+=`<div class="frow"><span class="lbl">${ar(q.A)}</span><span class="times">=</span><div class="chips">${q.fa.map(p=>`<span class="chip" style="--c:${FC[p]}">${ar(p)}</span>`).join('<span class="times">×</span>')}</div></div>`;
+    inner+=`<p class="q">تحليل العدد ${ar(n)} إلى عوامله الأولية هو:</p><div class="opts">${F.opts.map((o,j)=>`<button class="opt" data-j="${j}"><b>${'أبجد'[j]})</b> ${o}</button>`).join('')}</div>`;
+    $('#app').innerHTML=shell(inner,'');
+    $$('.opt').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(j===F.a){b.classList.add('good');$$('.opt').forEach(x=>x.disabled=true);sfx.ok();say('صحيح! '+ar(n)+' = '+X(step?q.fb:q.fa),'ok');setTimeout(()=>renderGL(q,step+1,st),live()?700:0)}else{b.classList.add('bad');b.disabled=true;bad(F.why[j])}});
+    hintBtn(()=>'اقسم العدد على أصغر عدد أولي يقبله (٢ ثم ٣ ثم ٥) حتى تصل إلى ١.');
+  } else if(step===2){
+    inner+=`<p style="margin:0 0 4px;font-size:16px">اضغط على عامل في السطر الأول، ثم على العامل المساوي له في السطر الثاني.</p>
+     <div class="frow"><span class="lbl">${ar(q.A)}</span><span class="times">=</span><div class="chips">${chips(q.fa,'a',st.usedA)}</div></div>
+     <div class="frow"><span class="lbl">${ar(q.B)}</span><span class="times">=</span><div class="chips">${chips(q.fb,'b',st.usedB)}</div></div>
+     <div class="common"><h3>صندوق العوامل المشتركة</h3><div class="chips" id="cbox">${st.common.map(p=>`<span class="chip" style="--c:${FC[p]}">${ar(p)}</span>`).join('')}</div></div>`;
+    $('#app').innerHTML=shell(inner,'');
+    $('#go').innerHTML='<button class="btn alt" id="fin">انتهيت من التظليل</button>';
+    const need=commonOf(q.fa,q.fb);
+    $$('.chip[data-r]').forEach(c=>c.onclick=()=>{
+      const r=c.dataset.r,k=+c.dataset.k,v=(r==='a'?q.fa:q.fb)[k];
+      if(!st.sel||st.sel.r===r){$$('.chip.sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');st.sel={r,k,v};return}
+      if(st.sel.v!==v){bad(`${ar(st.sel.v)} لا يساوي ${ar(v)}. ظلّل العامل مع العامل المساوي له.`);$$('.chip.sel').forEach(x=>x.classList.remove('sel'));st.sel=null;return}
+      const ka=r==='a'?k:st.sel.k,kb=r==='b'?k:st.sel.k;st.usedA.push(ka);st.usedB.push(kb);st.common.push(v);st.sel=null;sfx.ok();
+      renderGL(q,2,st);if(live())G.from('#cbox .chip:last-child',{y:-60,autoAlpha:0,duration:.5,ease:'bounce.out'});
+      say(`ظلّلت ${ar(v)} في العددين ونزل إلى الصندوق.`,'');hintBtn(()=>'ابحث عن عدد يظهر في السطرين معًا.');
+    });
+    $('#fin').onclick=()=>{const left=need.length-st.common.length;if(left>0){bad(left===1?'ما زال هناك عامل مشترك لم تظلّله.':'ما زالت هناك عوامل مشتركة لم تظلّلها.');return}renderGL(q,3,st)};
+    if(!st.common.length){say('العوامل المشتركة هي التي تظهر في تحليل العددين معًا.');hintBtn(()=>'ابحث عن عدد يظهر في السطرين معًا.')}
+  } else {
+    const rest=restOf(q.fb,st.usedB),ans=q.kind==='gcf'?st.common.reduce((a,b)=>a*b,1):[...q.fa,...rest].reduce((a,b)=>a*b,1);
+    const expr=q.kind==='gcf'?X(st.common):X([...q.fa,...rest]);
+    inner+=`<div class="frow"><span class="lbl">${ar(q.A)}</span><span class="times">=</span><div class="chips">${q.fa.map(p=>`<span class="chip" style="--c:${FC[p]}">${ar(p)}</span>`).join('<span class="times">×</span>')}</div></div>
+     <div class="frow"><span class="lbl">${ar(q.B)}</span><span class="times">=</span><div class="chips">${q.fb.map((p,k)=>`<span class="chip" style="--c:${FC[p]};${q.kind==='lcm'&&st.usedB.includes(k)?'opacity:.35':''}">${ar(p)}</span>`).join('<span class="times">×</span>')}</div></div>
+     <p style="margin:6px 0 0;font-size:16px">${q.kind==='gcf'?'ع.م.أ = حاصل ضرب العوامل المشتركة فقط.':'م.م.أ = العوامل المشتركة مرة واحدة × العوامل الباقية.'}</p>
+     <div class="calc">${q.kind==='gcf'?'ع.م.أ':'م.م.أ'} = ${expr} = <input class="num" inputmode="numeric" autocomplete="off" aria-label="الناتج"></div>`;
+    $('#app').innerHTML=shell(inner,'');$('#go').innerHTML='<button class="btn" id="chk">تحقّق</button>';
+    const inp=$('.num');inp.addEventListener('input',()=>{const v=inp.value.replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);if(v!==inp.value)inp.value=v;inp.classList.remove('no')});
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')$('#chk').click()});
+    $('#chk').onclick=()=>{const v=val(inp);if(v===null){const f=$('#fb');f.className='fb tip';f.textContent='اكتب الناتج أولًا.';return}
+      if(v===ans){inp.classList.add('ok');inp.readOnly=true;
+        const sent=q.kind==='gcf'?`نعم، ${ar(ans)} هو أكبر عدد يقبل كلا العددين ${ar(q.A)} و ${ar(q.B)} القسمة عليه دون باقٍ.`:`نعم، ${ar(ans)} هو أصغر عدد يقبل القسمة على كلا العددين ${ar(q.A)} و ${ar(q.B)} دون باقٍ.`;
+        S.glSentence=sent;okDone(sent)}
+      else{inp.classList.add('no');bad(`اضرب: ${expr}.`)}};
+    say('آخر خطوة: اضرب العوامل.');hintBtn(()=>q.kind==='gcf'?'اضرب العوامل التي في الصندوق فقط.':'خذ كل عوامل العدد الأول، وأضف إليها العوامل غير المظللة من العدد الثاني.');
+  }
+  if(live()&&step===0)G.from('#qcard',{y:24,autoAlpha:0,duration:.45});
+  view($('#qcard'),step===0?'top':undefined);
+}
+function commonOf(a,b){const r=[],bb=[...b];a.forEach(x=>{const i=bb.indexOf(x);if(i>=0){r.push(x);bb.splice(i,1)}});return r}
+function restOf(f,used){return f.filter((_,k)=>!used.includes(k))}
+
+/* ---------- planet summary ---------- */
+function planetDone(){
+  const i=S.cur,stars=starsFor(S.slips);S.res[i]={stars,slips:S.slips};if(S.done[i]==null)S.done[i]=true;
+  sfx.win();const p=PLANETS[i];
+  $('#app').innerHTML=`<section class="card sum" id="qcard"><div class="bigstars" aria-label="${starsTxt(stars)}">${'<span>★</span>'.repeat(stars)}${'<span class="off">★</span>'.repeat(3-stars)}</div>
+   <h2>أنهيت مهمة ${p.name}!</h2><p>${S.slips===0?'بلا أي خطأ، أداء رائع.':S.slips<=2?'أخطاء قليلة، عمل جيد جدًا.':'راجع الأخطاء التي شرحها روبو، وستتحسّن في المرة القادمة.'}</p>
+   ${S.glSentence&&p.qs[0].t==='gl'?`<p class="say">${S.glSentence}</p>`:''}
+   <div class="go" style="justify-content:center"><button class="btn green" id="cont">${S.done.length===PLANETS.length?'إلى الخريطة':'انطلق إلى الكوكب التالي'}</button><button class="btn alt" id="again">أعد هذا الكوكب</button></div></section>`;
+  S.glSentence='';
+  $('#cont').onclick=()=>showMap(false);$('#again').onclick=()=>startPlanet(i);
+  say(`حصلت على ${starsTxt(stars)} في ${p.name}.`,'');hintFn=null;
+  if(live())G.from('.bigstars span',{scale:0,duration:.5,stagger:.15,ease:'back.out(2.4)'});burst($('.bigstars'));
+  view($('#qcard'),'top');
+}
+
+/* ---------- certificate ---------- */
+function cert(){
+  const tot=S.res.reduce((a,r)=>a+r.stars,0),max=PLANETS.length*3,pct=tot/max;
+  const msg=pct===1?'علامة كاملة! أنت رائد فضاء متميّز.':pct>=.8?'أداء ممتاز، استمر هكذا.':pct>=.6?'أداء جيد جدًا، ويمكنك أن تحصل على نجوم أكثر.':'بداية جيدة، أعد الكواكب لتجمع نجومًا أكثر.';
+  $('#app').innerHTML=`<section class="card cert" id="qcard"><svg viewBox="0 0 84 96" width="80" height="90" aria-hidden="true">${ROBOT.replace('id="rb"','')}</svg>
+   <h2>شهادة رائد الفضاء</h2><p style="margin:0">تُمنح هذه الشهادة إلى</p><div class="nm">${esc(S.name)}</div>
+   <p style="margin:4px 0"><b>${ar(tot)}</b> من <b>${ar(max)}</b> نجمة</p><p style="margin:0">${msg}</p>
+   <table><thead><tr><th>الكوكب</th><th>النجوم</th></tr></thead><tbody>${PLANETS.map((p,k)=>`<tr><td>${p.name}</td><td style="color:var(--c5)">${'★'.repeat(S.res[k].stars)}<span style="opacity:.25">${'★'.repeat(3-S.res[k].stars)}</span></td></tr>`).join('')}</tbody></table>
+   <p style="font-size:14px;color:var(--muted);margin:0">إعداد: أ. ريم · الرياضيات · الصف الخامس</p>
+   <div class="go" style="justify-content:center"><button class="btn" id="replay">العب مرة أخرى</button><button class="btn alt" id="toMap">الخريطة</button></div></section>`;
+  $('#replay').onclick=()=>{S.done=[];S.res=[];showMap(true)};$('#toMap').onclick=()=>showMap(false);
+  sfx.win();say(`مبروك يا ${esc(S.name)}! هذه شهادتك.`,'ok');hintFn=null;burst($('.nm'));
+  if(live())G.from('#qcard',{scale:.9,autoAlpha:0,duration:.6,ease:'back.out(1.6)'});
+  view($('#qcard'),'top');
+}
+}
+</script>
+</body>
+</html>
