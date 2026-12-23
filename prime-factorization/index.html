@@ -605,6 +605,53 @@ tabs.forEach(t=>t.addEventListener("click",()=>{
   setTimeout(antRefresh,0);
 }));
 
+/* ---------- إرسال النتائج إلى جدول أ. ريم ---------- */
+/* لا شهادة هنا: نجوم كل عدد مكتمل تُجمع لكل نشاط، وتُرسل صفًا واحدًا عند إخفاء الصفحة أو إغلاقها. */
+const RESULTS_URL='https://script.google.com/macros/s/AKfycbwIf73Anels_eRdBxNrn2VBsQ8VsSAadfW29H1EbreUQEgzvwQmMv1V4ybQhjs11hs9Sw/exec'; // فارغ = لا يُرسل شيء
+const GAME_TITLE='التحليل إلى العوامل الأولية';
+const RQ_KEY='reemResults:'+location.pathname;
+function rqLoad(){try{return JSON.parse(localStorage.getItem(RQ_KEY))||[]}catch(e){return []}}
+function rqSave(q){try{localStorage.setItem(RQ_KEY,JSON.stringify(q.slice(-30)))}catch(e){}}
+let rqBusy=false;
+async function flushResults(){
+  if(!RESULTS_URL||rqBusy||navigator.onLine===false)return;
+  rqBusy=true;
+  try{
+    let q=rqLoad();
+    while(q.length){
+      const item=q[0];
+      try{await fetch(RESULTS_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(item)})}
+      catch(e){break}
+      q=rqLoad().filter(x=>x.id!==item.id);rqSave(q);
+    }
+  }finally{rqBusy=false}
+}
+function queueResult(name,win,rounds){
+  const q=rqLoad();
+  q.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),at:new Date().toISOString(),
+    name:String(name).trim().slice(0,40),game:GAME_TITLE,window:win,rounds:rounds});
+  rqSave(q);
+}
+window.addEventListener('online',flushResults);
+const RB_KEY='reemResultsBatch:'+location.pathname;
+function rbLoad(){try{return JSON.parse(localStorage.getItem(RB_KEY))||[]}catch(e){return []}}
+function rbSave(b){try{localStorage.setItem(RB_KEY,JSON.stringify(b))}catch(e){}}
+function noteStars(win){
+  if(!RESULTS_URL||!studentName)return;
+  const n=slips===0?3:slips<=2?2:1,b=rbLoad(),last=b[b.length-1];
+  if(last&&last.name===studentName&&last.win===win&&last.rounds.length<20)last.rounds.push(n);
+  else b.push({name:studentName,win:win,rounds:[n]});
+  rbSave(b.slice(-20));
+}
+function packResults(){
+  if(!RESULTS_URL)return;
+  const b=rbLoad();
+  if(b.length){b.forEach(e=>queueResult(e.name,e.win,e.rounds));rbSave([])}
+  flushResults();
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")packResults()});
+window.addEventListener("pagehide",packResults);
+
 /* shared number pools and divisibility reasons */
 const POOLS={
   easy:[12,16,18,20,24,27,28,30,32,36,40,42,45,48,50],
@@ -986,7 +1033,7 @@ function finishPV(){
   pvRes.innerHTML=starsHTML()+"<h3>"+ar(PV.n)+" بالعوامل الأولية</h3>"+
     '<p class="eq">'+ar(PV.n)+" = "+f.map(x=>'<span class="f">'+ar(x)+"</span>").join(" × ")+"</p>"+
     '<button class="btn primary" id="pvNext">عدد جديد</button>';
-  pvRes.hidden=false;$("#pvNext").addEventListener("click",newPV);animStars(pvRes);
+  pvRes.hidden=false;$("#pvNext").addEventListener("click",newPV);animStars(pvRes);noteStars("القسمة المتكررة");
   say(pvFb,"اكتمل السُّلَّم. العمود الأيسر هو العوامل الأولية للعدد "+ar(PV.n)+".","ok");
   addScore(15);burst(pvRes);
   const pv=ld.querySelectorAll(".pv");
@@ -1193,7 +1240,7 @@ function finishTree(){
     '<p class="eq">'+ar(TR.n)+" = "+f.map(x=>'<span class="fchip" style="background:'+(FRUIT[x]||"var(--c2)")+'">'+ar(x)+"</span>").join(" × ")+"</p>"+
     '<p class="note">مهما اختلفت الفروع التي تختارها، تبقى الثمار نفسها.</p><button class="btn primary" id="trNext">شجرة جديدة</button>';
   trRes.hidden=false;trOpts.hidden=true;
-  $("#trNext").addEventListener("click",newTree);animStars(trRes);
+  $("#trNext").addEventListener("click",newTree);animStars(trRes);noteStars("شجرة العوامل");
   say(trFb,"قطفنا كل الثمار: حاصل ضربها يساوي "+ar(TR.n)+".","ok");
   addScore(15);burst(trRes);antSay(TR.ant,"شجرة رائعة!");
   const frs=[...trNd.querySelectorAll(".fr")];
@@ -1284,6 +1331,7 @@ updLevel();
 if(!studentName)openWelcome();
 newSort();newFill();newRev();newScale();newTree();
 newPV();
+packResults();
 if(live()){
   G.timeline()
     .from(".hl-line",{scaleY:0,transformOrigin:"50% 0%",duration:.9,ease:"power2.inOut"},.2)
