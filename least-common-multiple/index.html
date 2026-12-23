@@ -649,7 +649,7 @@ const rnd=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
 function buildFracPlan(){return shuffle(DEN).slice(0,2).map(([x,y])=>{const p=Math.random()<.5?[x,y]:[y,x];return [rnd(1,p[0]-1),p[0],rnd(1,p[1]-1),p[1]]})}
 function startGame(mode){
   S.mode=mode||S.mode||"gcf";
-  S.round=0;S.stars=0;S.results=[];
+  S.round=0;S.stars=0;S.results=[];S.sent=false;
   S.plan=S.mode==="frac"?buildFracPlan():buildPlan();S.scns=shuffle(SCN);
   $("#starTotal").textContent=ar(0);$("#final").hidden=true;$("#menu").hidden=true;$("#game").hidden=false;
   startRound();
@@ -1388,6 +1388,41 @@ function lcdDone(){
   nam(earned===3?"جولة بلا أي خطأ!":"عمل جميل! لنكمل.");view($(".rhead"),"top");
 }
 
+/* ---------- إرسال النتائج إلى جدول أ. ريم ---------- */
+const RESULTS_URL='https://script.google.com/macros/s/AKfycbwIf73Anels_eRdBxNrn2VBsQ8VsSAadfW29H1EbreUQEgzvwQmMv1V4ybQhjs11hs9Sw/exec'; // فارغ = لا يُرسل شيء
+const GAME_TITLE='المضاعف المشترك الأصغر';
+const MODE_TITLES={gcf:"أوجد المضاعف المشترك الأصغر بالتحليل",frac:"وحّد المقامات وقارن",story:"مسألة حياتية"};
+const RQ_KEY='reemResults:'+location.pathname;
+function rqLoad(){try{return JSON.parse(localStorage.getItem(RQ_KEY))||[]}catch(e){return []}}
+function rqSave(q){try{localStorage.setItem(RQ_KEY,JSON.stringify(q.slice(-30)))}catch(e){}}
+let rqBusy=false;
+async function flushResults(){
+  if(!RESULTS_URL||rqBusy||navigator.onLine===false)return;
+  rqBusy=true;
+  try{
+    let q=rqLoad();
+    while(q.length){
+      const item=q[0];
+      try{await fetch(RESULTS_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(item)})}
+      catch(e){break}
+      q=rqLoad().filter(x=>x.id!==item.id);rqSave(q);
+    }
+  }finally{rqBusy=false}
+}
+function queueResult(name,win,rounds){
+  const q=rqLoad();
+  q.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),at:new Date().toISOString(),
+    name:String(name).trim().slice(0,40),game:GAME_TITLE,window:win,rounds:rounds});
+  rqSave(q);
+}
+window.addEventListener('online',flushResults);
+function sendResults(windowTitle){
+  if(!RESULTS_URL||S.sent)return;
+  S.sent=true;
+  queueResult(S.name,windowTitle,S.results.map(r=>r.stars));flushResults();
+}
+flushResults();
+
 /* ---------- certificate ---------- */
 function showFinal(){
   const max=S.plan.length*3,perfect=S.results.filter(r=>r.slips===0).length;
@@ -1410,6 +1445,7 @@ function showFinal(){
   if(live()){G.timeline().from(".cert",{y:-60,autoAlpha:0,duration:.8,ease:"bounce.out"}).from(".cert .student",{scale:.7,autoAlpha:0,duration:.5,ease:"back.out(1.6)"},"-=.2").from(".cert tbody tr",{x:20,autoAlpha:0,stagger:.06,duration:.3},"-=.2")}
   burst($(".cert .student"));
   $("#again").addEventListener("click",()=>startGame(S.mode));$("#toMenu").addEventListener("click",showMenu);
+  sendResults(MODE_TITLES[S.mode]||S.mode);
 }
 
 /* ---------- keyboard ---------- */
