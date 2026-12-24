@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قسمة الكسور العادية</title>
+<meta name="claude:search" content="لعبة تعليمية للصف الخامس عن قسمة الكسور العادية: عدد صحيح على كسر، وكسر على كسر، وكسر على عدد صحيح. تبدأ بحكاية بيتزا وكعكة، ثم قاعدة ثبّت، اضرب، اقلب بقلب متحرك للكسر، ثم أمثلة على الاختصار بشطب الأعداد، ثم ورقة عمل من عشر درجات مع تلميحات وشهادة. بأسلوب دفتر المربعات وروبوت مطبخ مساعد اسمه قسّوم ذراعه قطّاعة بيتزا، مع حفظ تلقائي وتسليم ورقة العمل مرة واحدة لكل جهاز.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Same squared-notebook series as أ. ريم's games (red margin rule, navy band). */
+:root{
+  --paper:#f5f8fd; --grid:#dde5f4; --ink:#1b2a57; --soft:#56628c; --rule:#dc5048;
+  --mark:#ffe14a; --tile:#fff; --edge:#b7c3e2; --line:#c5cfe9;
+  --ok:#14774f; --ok-bg:#dff3e8; --bad:#ae2f28; --bad-bg:#fbe4e1; --tip-bg:#fff6cc; --tip:#6b5200;
+  --band:#22307c; --sun:#ffd84a;
+  --card:#fffef9; --keep:#22307c; --mul:#e2553a; --flip:#169a68; --pen:#c62f3b;
+  --c1:#e2553a; --c2:#2867d6; --c3:#169a68; --c4:#7d4ad6; --c5:#d98d0b; --c6:#d03a72;
+  --f-display:"Lalezar","Readex Pro",Tahoma,sans-serif;
+  --f-body:"Readex Pro","Segoe UI",Tahoma,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:70px}
+body{background-color:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;overflow-x:clip;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--rule);outline-offset:3px}
+.app{position:relative;max-width:780px;margin:0 auto;padding:0 16px 170px}
+.app::before{content:"";position:absolute;top:0;bottom:0;right:6px;width:2px;background:var(--rule);opacity:.5;pointer-events:none}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;line-height:1.25;margin:0;text-wrap:balance}
+p{margin:0}
+
+/* ---------- band ---------- */
+.hero{position:relative;overflow:hidden;background:var(--band);color:#fff;border-radius:0 0 22px 22px;padding:18px 20px;margin:0 -16px 18px}
+.fsym{position:absolute;font-family:var(--f-display);color:#fff;opacity:.12;pointer-events:none;line-height:1;user-select:none}
+.hero-in{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.kicker{font-size:13px;opacity:.8}
+.hero h1{font-size:clamp(28px,6vw,40px)}
+.hero h1 span{color:var(--sun)}
+.hud{display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:8px;font:600 14px/1 var(--f-body);color:#fff;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 14px 6px 6px;min-height:40px}
+.pill .av{width:28px;height:28px;border-radius:50%;background:#fff;color:var(--band);display:grid;place-items:center;font-family:var(--f-display);font-size:17px}
+.ibtn{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:#fff;display:grid;place-items:center}
+.ibtn svg{width:20px;height:20px}
+.ibtn[aria-pressed="false"]{opacity:.55}
+
+/* ---------- menu ---------- */
+.menu{display:grid;gap:16px}
+.menu h2{font-size:clamp(26px,5vw,34px)}
+.menu-sub{color:var(--soft)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.mcard{position:relative;overflow:hidden;display:grid;gap:8px;justify-items:center;text-align:center;padding:26px 12px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--card);box-shadow:5px 6px 0 rgba(27,42,87,.14);transition:transform .15s,box-shadow .15s}
+.mcard::before{content:"";position:absolute;top:0;left:0;right:0;height:9px;background:var(--bc,var(--ink))}
+.mcard:hover{transform:translate(-1px,-2px);box-shadow:7px 8px 0 rgba(27,42,87,.16)}
+.mcard svg.art{width:90px;height:90px}
+.mcard strong{font-family:var(--f-display);font-weight:400;font-size:22px;line-height:1.3}
+.mcard small{color:var(--soft);font-size:13px}
+.mcard .no{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:var(--f-display);font-size:18px}
+.mcard .tick{position:absolute;top:10px;left:10px;width:30px;height:30px;border-radius:50%;background:var(--c3);color:#fff;display:grid;place-items:center}
+.mcard .tick svg{width:18px;height:18px}
+@media (max-width:440px){.mcard{grid-template-columns:auto 1fr;justify-items:start;text-align:start;column-gap:12px;padding:14px 46px 14px 12px}.mcard svg.art{grid-row:1/3;width:66px;height:66px}.mcard .no{top:50%;transform:translateY(-50%)}}
+
+/* ---------- stations & panels ---------- */
+.shead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.shead h2{font-size:clamp(24px,5vw,30px)}
+.stepper{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 16px}
+.stepper span{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:999px;border:1.5px solid var(--line);background:var(--tile);font-size:14px;color:var(--soft)}
+.stepper b{width:24px;height:24px;border-radius:50%;background:var(--line);color:var(--ink);display:grid;place-items:center;font:400 15px/1 var(--f-display)}
+.stepper .cur{border-color:var(--ink);color:var(--ink);font-weight:600}
+.stepper .cur b{background:var(--ink);color:#fff}
+.stepper .done b{background:var(--c3);color:#fff}
+.panel{position:relative;background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:18px 18px 16px;margin:0 0 22px;box-shadow:5px 6px 0 rgba(27,42,87,.12);scroll-margin:84px 0 180px}
+.ph{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.ph h3{font-size:24px}
+.story{font-size:17px;line-height:1.9}
+.note{margin-top:10px;font-size:15px;color:var(--soft)}
+.center{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:12px}
+
+/* fractions */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .05em}
+.fr .bar{display:block;align-self:stretch;height:.075em;min-height:2px;background:currentColor;border-radius:2px;margin:.07em 0;min-width:.9em}
+.fr .nu,.fr .de{position:relative;display:block;padding:0 .12em}
+.fr.whole .bar,.fr.whole .de{opacity:.14}
+.fr.whole.dividend .bar,.fr.whole.dividend .de{display:none}
+.eq .term>.fr.whole.dividend{padding:.14em .26em}
+.v{position:relative;display:inline-block;padding:.02em .1em;border-radius:.18em}
+.f-in{font-family:var(--f-display);font-size:1.15em}
+.eq{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.18em .35em;font-family:var(--f-display);font-size:44px;line-height:1;padding:.62em 0 .66em;direction:rtl}
+.eq .op{color:var(--rule);font-size:.82em;display:inline-block;min-width:.6em;text-align:center}
+.eq .eqs{color:var(--soft);font-size:.8em}
+.term{position:relative;display:inline-flex;align-items:center}
+.eq .term>.fr,.eq .term.res{background:#fff;border:2.5px solid var(--ink);border-radius:.16em;padding:.14em .16em .1em;box-shadow:0 .09em 0 var(--ink)}
+.eq .term.res{border-color:var(--ok);box-shadow:0 .09em 0 var(--ok);padding:.14em .22em}
+.eq .term>.fr.whole{padding:.14em .22em}
+.eq .term.flipped>.fr{border-color:var(--flip);box-shadow:0 .09em 0 var(--flip)}
+.term .pin{position:absolute;top:-.66em;left:-.32em;width:.6em;height:.66em;opacity:0;pointer-events:none}
+.eq .term.fixed>.fr{border-color:var(--keep);box-shadow:0 .09em 0 var(--keep);background:#f2f5ff}
+.eq .op.mul{color:var(--mul)}
+.rest{display:inline-flex;align-items:center;gap:.18em .35em;flex-wrap:wrap;justify-content:center}
+.res{color:var(--c3)}
+.slash{position:absolute;left:-18%;top:-6%;width:136%;height:112%;overflow:visible;pointer-events:none}
+.slash path{fill:none;stroke:var(--k,var(--pen));stroke-width:3.4;stroke-linecap:round;stroke-dasharray:44;stroke-dashoffset:0}
+.newv{position:absolute;right:-.62em;font-size:.6em;line-height:1;pointer-events:none;transform:rotate(-8deg)}
+.nu .newv{top:-.62em}
+.de .newv{bottom:-.66em}
+.v.struck>.num{opacity:.45}
+.v.tap{cursor:pointer;background:#f1f4fd;box-shadow:inset 0 0 0 1.5px var(--line)}
+.hit{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:.06em .1em!important;margin:-.06em -.1em}
+.v.tap:hover{background:#e6ecfb}
+.v.sel{background:var(--mark)!important;box-shadow:inset 0 0 0 2px var(--c5)}
+.v.pulse{background:var(--mark);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,225,74,.55)}}
+.k1{--k:var(--pen)}.k2{--k:var(--c4)}.k3{--k:var(--c6)}
+.newv{color:var(--k,var(--rule))}
+
+/* rule card + verb buttons */
+.rulecard{display:grid;gap:10px;text-align:center;background:#fff8e1;border:2px solid var(--ink);border-radius:10px;padding:14px 12px 12px;margin:0 0 14px}
+.rulecard .rk{font:400 20px/1.3 var(--f-display)}
+.rsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0}
+.rsteps li{border-top:6px solid var(--vc);padding:6px 4px 0;display:grid;gap:2px}
+.rsteps b{font:400 32px/1.15 var(--f-display);color:var(--vc)}
+.rsteps span{font-size:13px;line-height:1.5;color:var(--soft)}
+.rulecard .rnote{font-size:15px}
+.rulecard .rnote .fr{font-family:var(--f-display);font-size:1.2em}
+.verbs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.verb{--vc:var(--ink);display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:12px;border:2.5px solid var(--vc);background:#fff;color:var(--vc);font:400 24px/1.2 var(--f-display);min-height:52px;transition:background .2s,color .2s}
+.verb[data-k="0"]{--vc:var(--keep)}.verb[data-k="1"]{--vc:var(--mul)}.verb[data-k="2"]{--vc:var(--flip)}
+.verb svg{width:24px;height:24px;flex:none}
+.verb.next{background:var(--vc);color:#fff;box-shadow:0 4px 0 rgba(27,42,87,.35)}
+.verb.next:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(27,42,87,.35)}
+.verb.done{opacity:.55;border-style:dashed}
+.calc{margin-top:10px;font-size:15px;color:var(--soft);text-align:center;line-height:2}
+.calc .fr{font-family:var(--f-display);font-size:1.2em;color:var(--ink)}
+
+/* food */
+.foods{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px}
+.food{width:118px;height:118px;overflow:visible}
+.food.big{width:150px;height:150px}
+.food .sl.tap{cursor:pointer}
+.food .sl.tap:hover{filter:brightness(1.06)}
+.food .lab{font:400 17px var(--f-display);fill:var(--ink)}
+.food .lab-bg{fill:#fff;stroke:var(--ink);stroke-width:1.5}
+.cap{text-align:center;font-size:14px;color:var(--soft);margin-top:2px}
+.count{display:inline-flex;align-items:center;gap:8px;font-weight:600;background:var(--tip-bg);color:var(--tip);border-radius:999px;padding:4px 14px}
+.count b{font:400 22px/1 var(--f-display)}
+
+/* answer controls */
+.opts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.opt{min-width:80px;min-height:56px;padding:8px 16px;border:2px solid var(--edge);border-radius:14px;background:var(--tile);font:400 26px/1.15 var(--f-display);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.opt.txt{font:600 17px/1.4 var(--f-body)}
+.opt.txt .fr{font-family:var(--f-display);font-size:1.25em;margin-inline-start:4px}
+.opt:not(:disabled):hover{border-color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.opt.dim{opacity:.55}
+.fin{display:inline-flex;flex-direction:column;align-items:center;gap:4px;vertical-align:middle}
+.fin .bar{display:block;width:100%;height:4px;background:var(--ink);border-radius:2px}
+.fin input{width:66px;height:52px;padding:0;border:2px solid var(--edge);border-radius:12px;background:#fff;text-align:center;font:400 28px/1 var(--f-display);color:var(--ink)}
+.fin input:focus{border-color:var(--ink);outline:none}
+.fin input.bad{border-color:var(--bad);background:var(--bad-bg)}
+.fin input.act{border-color:var(--ink);box-shadow:0 0 0 3px var(--mark)}
+.wands{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:4px 0}
+.wands p{flex-basis:100%;text-align:center;font-weight:600;margin:0}
+.wbtn{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:8px 16px;border:2.5px solid var(--c4);border-radius:14px;background:#f6f1ff;color:var(--ink);font:400 26px/1 var(--f-display);box-shadow:0 4px 0 var(--c4);touch-action:manipulation}
+.wbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--c4)}
+.wbtn small{font:600 14px/1 var(--f-body);color:var(--soft)}
+.wbtn svg{width:30px;height:30px;flex:none}
+.wbtn.bad{border-color:var(--bad);background:var(--bad-bg);box-shadow:0 4px 0 var(--bad)}
+.wandfly{position:fixed;z-index:40;width:56px;height:56px;pointer-events:none;margin:-28px 0 0 -28px}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;direction:rtl}
+.pad button{height:52px;border:2px solid var(--ink);border-radius:12px;background:#fff;font:400 28px/1 var(--f-display);color:var(--ink);box-shadow:0 3px 0 var(--ink);touch-action:manipulation}
+.pad button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.pad .k-sm{font:600 15px/1.2 var(--f-body)}
+.work{display:grid;gap:12px;justify-items:center;text-align:center}
+.work .lead{font-weight:600;font-size:16px}
+.irow{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.ask{display:grid;gap:8px;justify-items:center}
+.ask p{font-weight:600}
+
+/* buttons */
+.btn{font:600 17px/1 var(--f-body);padding:14px 24px;min-height:48px;border-radius:14px;border:2px solid var(--ink);background:transparent;color:var(--ink);display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn.primary{background:var(--ink);color:#fff;box-shadow:0 4px 0 #0d1638}
+.btn.primary:active{transform:translateY(3px);box-shadow:0 1px 0 #0d1638}
+.btn.sm{padding:10px 16px;font-size:15px;min-height:44px}
+.btn svg{width:20px;height:20px}
+.tipbtn{border:1.5px solid var(--c5);background:var(--tip-bg);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:600;color:var(--tip);display:inline-flex;align-items:center;gap:6px}
+.tipbtn svg{width:18px;height:18px}
+.tipbtn .hleft{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:var(--c5);color:#fff;font:400 15px/1 var(--f-display)}
+.tipbtn:disabled{opacity:.55}
+
+/* worksheet */
+.strip{position:sticky;top:0;z-index:15;margin:0 -16px 16px;padding:10px 16px;background:rgba(245,248,253,.95);backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);display:flex;align-items:center;gap:12px}
+.strip .lbl{font-size:14px;color:var(--soft);white-space:nowrap}
+.strip .lbl b{font:400 20px var(--f-display);color:var(--ink)}
+.track{flex:1;display:flex;gap:4px;direction:rtl}
+.track i{flex:1;height:10px;border-radius:5px;background:var(--line);display:block}
+.track i.cur{background:var(--ink);opacity:.55}
+.track i.ok{background:var(--c3)}
+.track i.half{background:var(--c5)}
+.track i.bad{background:var(--bad)}
+.sec{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}
+.sec h3{font-size:22px}
+.sec small{color:var(--soft)}
+.qh{display:flex;align-items:flex-start;gap:12px;margin-bottom:8px}
+.qn{width:40px;height:40px;flex:none;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center;font:400 24px/1 var(--f-display)}
+.qt{flex:1;font-size:18px;font-weight:600;line-height:1.7}
+.qt small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.marks{flex:none;font-size:13px;color:var(--soft);border:1.5px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.panel.right .marks{color:var(--ok);border-color:var(--ok);background:var(--ok-bg);font-weight:700}
+.panel.half .marks{color:var(--tip);border-color:var(--c5);background:var(--tip-bg);font-weight:700}
+.panel.wrong .marks{color:var(--bad);border-color:var(--bad);background:var(--bad-bg);font-weight:700}
+.qfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.sol{margin-top:12px;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.9}
+.sol.ok{background:var(--ok-bg);color:#0d5236}
+.sol.bad{background:var(--bad-bg);color:#6e1b17}
+.sol.tip{background:var(--tip-bg);color:var(--tip)}
+.sol .fr{font-family:var(--f-display);font-size:1.25em;color:var(--ink)}
+
+/* certificate */
+.cert{margin-top:10px;background:var(--tile);border:2px solid var(--ink);border-radius:20px;padding:28px 20px 22px;display:grid;gap:12px;text-align:center;position:relative;overflow:hidden}
+.cert::before{content:"";position:absolute;inset:8px;border:1.5px dashed var(--edge);border-radius:14px;pointer-events:none}
+.cert .who{font-size:15px;color:var(--soft)}
+.cert .student{font-family:var(--f-display);font-size:clamp(34px,9vw,50px);background:linear-gradient(transparent 60%,var(--mark) 60%);justify-self:center;padding:6px 10px 0;line-height:1.4}
+.score{font-family:var(--f-display);line-height:1;display:flex;align-items:baseline;justify-content:center;gap:8px}
+.score .got{font-size:76px}
+.score .of{font-size:30px;color:var(--soft)}
+.stars{display:flex;justify-content:center;gap:8px}
+.stars svg{width:44px;height:44px}
+.stars .on{fill:var(--sun);stroke:#b98b00}
+.stars .off{fill:#e7ebf5;stroke:var(--line)}
+.cert .msg{font-size:18px;font-weight:600}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:4px 0}
+.chips span{padding:6px 4px;border-radius:12px;font-weight:600;font-size:13px;border:1.5px solid var(--line);display:grid;justify-items:center;line-height:1.35}
+.chips span b{font:400 19px var(--f-display)}
+.chips .ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.chips .bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.chips .half{background:var(--tip-bg);border-color:var(--c5);color:var(--tip)}
+.cert .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px}
+
+.foot{text-align:center;color:var(--soft);font-size:14px;margin-top:40px}
+
+/* ---------- helper (Qassoum the kitchen robot) ---------- */
+.helper{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 12px 12px;pointer-events:none}
+.helper-in{pointer-events:auto;max-width:748px;margin:0 auto;display:flex;align-items:flex-end;gap:8px}
+.owlw{width:74px;flex:none}
+.bubble{flex:1;position:relative;background:var(--tile);border:2px solid var(--ink);border-radius:18px;padding:10px 14px;min-height:50px;display:flex;align-items:center;box-shadow:0 8px 24px rgba(27,42,87,.16);font-size:15px;line-height:1.7}
+.bubble::after{content:"";position:absolute;bottom:14px;right:-10px;width:16px;height:16px;background:inherit;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg)}
+.bubble.ok{background:var(--ok-bg);color:#0d5236}
+.bubble.bad{background:var(--bad-bg);color:#7e1f1a}
+.bubble.tip{background:var(--tip-bg);color:var(--tip)}
+.bubble .fr{font-family:var(--f-display);font-size:1.15em}
+
+/* ---------- welcome modal ---------- */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(17,26,60,.6);display:flex;align-items:flex-start;justify-content:center;padding:16vh 16px 16px;overflow-y:auto}
+.popwrap{position:relative;width:100%;max-width:430px}
+.owlpeek{position:absolute;top:-84px;left:50%;width:112px;margin-left:-56px;z-index:0}
+.modal{width:100%;background:var(--card);border:2.5px solid var(--ink);border-radius:12px;padding:0 22px 22px;display:grid;gap:14px;position:relative;z-index:1;box-shadow:8px 10px 0 rgba(10,16,40,.35)}
+.modal .mhead{margin:0 -22px;padding:10px 16px;background:var(--band);color:#fff;border-radius:9px 9px 0 0;font:400 18px/1.3 var(--f-display);text-align:center;letter-spacing:0}
+.modal h2{font-size:30px;text-align:center}
+.modal .rulecard{margin:0}
+.modal p{text-align:center;color:var(--soft)}
+.modal label{display:block;font-weight:600;margin-bottom:6px}
+.text-in{width:100%;padding:13px 16px;border:2px solid var(--edge);border-radius:12px;background:#fff;font-size:20px}
+.text-in:focus{border-color:var(--ink);outline:none}
+.text-in[aria-invalid="true"]{border-color:var(--bad)}
+.err{color:var(--bad);font-size:14px;margin:6px 0 0;min-height:1.3em;text-align:start!important}
+
+.pointer{position:absolute;z-index:18;pointer-events:none;width:96px;margin-left:-48px;display:grid;justify-items:center;gap:2px}
+.pointer svg{width:34px;height:40px;filter:drop-shadow(0 2px 0 rgba(27,42,87,.25))}
+.pointer span{background:var(--ink);color:#fff;font:600 13px/1 var(--f-body);padding:5px 9px;border-radius:999px;white-space:nowrap}
+.spark{position:fixed;z-index:60;pointer-events:none;width:12px;height:12px;border-radius:3px}
+@media (max-width:520px){
+  .panel{padding:16px 12px 14px}
+  .eq{font-size:36px}
+  .qt{font-size:17px}
+  .owlw{width:58px}
+  .bubble{font-size:14px}
+  .rulecard .words{font-size:26px}
+  .food{width:96px;height:96px}
+  .food.big{width:128px;height:128px}
+  .verb{font-size:21px;padding:8px 14px}
+  .chips{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .chips span{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Qassoum: an original kitchen robot, drawn for this game; its arm is a round pizza cutter -->
+<template id="owlTpl"><svg class="owl robot" viewBox="0 0 110 112" aria-hidden="true">
+<ellipse cx="50" cy="108" rx="28" ry="3.5" fill="#1b2a57" opacity=".12"/>
+<g class="hat"><path d="M50 22 V13" stroke="#1b2a57" stroke-width="2.4" stroke-linecap="round"/><circle cx="50" cy="10" r="4.6" fill="#ffd84a" stroke="#1b2a57" stroke-width="1.8"/></g>
+<g class="obody">
+<rect x="20" y="22" width="60" height="44" rx="14" fill="#eef3fb" stroke="#1b2a57" stroke-width="2.4"/>
+<circle cx="20" cy="44" r="5" fill="#e2553a" stroke="#1b2a57" stroke-width="1.8"/><circle cx="80" cy="44" r="5" fill="#e2553a" stroke="#1b2a57" stroke-width="1.8"/>
+<rect x="28" y="30" width="44" height="28" rx="9" fill="#1b2a57"/>
+<g class="eyes"><rect x="35" y="38" width="9" height="11" rx="4.5" fill="#6ff0dc"/><rect x="56" y="38" width="9" height="11" rx="4.5" fill="#6ff0dc"/></g>
+<path d="M44 53 q6 4 12 0" stroke="#6ff0dc" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<rect x="44" y="66" width="12" height="5" fill="#b7c3e2" stroke="#1b2a57" stroke-width="1.6"/>
+<rect x="28" y="70" width="44" height="30" rx="10" fill="#e2553a" stroke="#1b2a57" stroke-width="2.4"/>
+<path d="M38 72 h24 v20 q-12 6 -24 0 z" fill="#fff" stroke="#1b2a57" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M44 82 h12" stroke="#c5cfe9" stroke-width="2" stroke-linecap="round"/>
+<path d="M28 80 q-10 4 -12 14" stroke="#1b2a57" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="16" cy="95" r="4.4" fill="#b7c3e2" stroke="#1b2a57" stroke-width="1.6"/>
+<circle cx="38" cy="104" r="5.5" fill="#1b2a57"/><circle cx="62" cy="104" r="5.5" fill="#1b2a57"/><circle cx="38" cy="104" r="2" fill="#b7c3e2"/><circle cx="62" cy="104" r="2" fill="#b7c3e2"/>
+</g>
+<g class="arm-r"><path d="M72 80 q12 -2 16 -12" stroke="#1b2a57" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+<rect x="85" y="60" width="7" height="12" rx="3" fill="#e2553a" stroke="#1b2a57" stroke-width="1.6" transform="rotate(25 88 66)"/>
+<g class="wheel"><circle cx="96" cy="52" r="11" fill="#dfe6f2" stroke="#1b2a57" stroke-width="2.2"/><circle cx="96" cy="52" r="7.5" fill="none" stroke="#9aa8c7" stroke-width="1.2"/>
+<path d="M96 42 V62 M86 52 H106 M89 45 L103 59 M103 45 L89 59" stroke="#9aa8c7" stroke-width="1.3"/><circle cx="96" cy="52" r="2.6" fill="#1b2a57"/></g></g>
+</svg></template>
+
+<template id="pinTpl"><svg viewBox="0 0 24 26" aria-hidden="true"><path d="M12 15 L12 25" stroke="#56628c" stroke-width="2.2" stroke-linecap="round"/><path d="M5 3 h14 l-2 4 v4 l3 4 H4 l3-4 V7 z" fill="#dc5048" stroke="#8f2a24" stroke-width="1.3" stroke-linejoin="round"/><ellipse cx="10" cy="6" rx="1.6" ry="2.4" fill="#fff" opacity=".6"/></svg></template>
+
+<div class="app">
+  <header class="hero" id="hero">
+    <span class="fsym" style="top:4px;left:44%;font-size:42px">÷</span>
+    <span class="fsym" style="bottom:-4px;left:30%;font-size:36px">×</span>
+    <span class="fsym" style="top:44px;left:60%;font-size:28px">¾</span>
+    <span class="fsym" style="bottom:4px;left:6%;font-size:30px">½</span>
+    <span class="fsym" style="top:6px;left:16%;font-size:22px">اقلب</span>
+    <div class="hero-in">
+      <div>
+        <p class="kicker">رياضيات · الصف الخامس</p>
+        <h1>قسمة <span>الكسور العادية</span></h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="namePill" hidden><span class="av" id="nameAv">؟</span><span id="nameTxt"></span></span>
+        <button class="ibtn" id="menuBtn" type="button" aria-label="قائمة النوافذ" hidden>
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+        </button>
+        <button class="ibtn" id="soundBtn" type="button" aria-pressed="true" aria-label="الصوت">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- menu -->
+  <section id="menu" class="menu" hidden>
+    <div><h2 id="menuTitle">من أين نبدأ؟</h2><p class="menu-sub">يمكنك العودة إلى هنا في أي وقت من الزر في الأعلى.</p></div>
+    <div class="mgrid" id="mgrid"></div>
+  </section>
+
+  <!-- station 1: story + rule + examples -->
+  <section id="st1" class="station" hidden>
+    <div class="shead"><h2>حكاية البيتزا والقاعدة</h2><button type="button" class="btn sm" id="toS2">انتقل إلى سحر الاختصار</button></div>
+    <div class="stepper" id="step1"></div>
+    <div id="st1body"></div>
+  </section>
+
+  <!-- station 2: cancellation -->
+  <section id="st2" class="station" hidden>
+    <div class="shead"><h2>سحر الاختصار</h2></div>
+    <div class="stepper" id="step2"></div>
+    <div id="st2body"></div>
+  </section>
+
+  <!-- station 3: worksheet -->
+  <section id="st3" class="station" hidden>
+    <div class="strip"><span class="lbl" id="wsLbl">السؤال <b>١</b> من <b>١٠</b></span><div class="track" id="track"></div><button type="button" class="tipbtn" id="ruleBtn">القاعدة</button></div>
+    <div id="ws"></div>
+  </section>
+
+  <p class="foot">إعداد: أ. ريم</p>
+</div>
+
+<div class="helper" id="helper">
+  <div class="helper-in">
+    <div class="owlw" id="owlSmall"></div>
+    <div class="bubble" id="bubble"><span id="bubbleTxt" aria-live="polite">أهلًا! أنا الروبوت قسّوم.</span></div>
+  </div>
+</div>
+
+<div class="overlay" id="welcome">
+  <div class="popwrap" id="welcomeWrap">
+    <div class="owlpeek" id="owlBig"></div>
+    <form class="modal" id="nameForm" novalidate role="dialog" aria-modal="true" aria-labelledby="wTitle">
+      <p class="mhead">مطبخ الكسور</p>
+      <h2 id="wTitle">أهلًا بك!</h2>
+      <p>أنا قسّوم، روبوت المطبخ. ذراعي قطّاعة بيتزا تقسم البيتزا والكعك بالتساوي. هيا نتعلم معًا قسمة الكسور!</p>
+      <div>
+        <label for="nameIn">اكتب اسمك</label>
+        <input class="text-in" id="nameIn" autocomplete="off" maxlength="24">
+        <p class="err" id="nameErr" role="alert"></p>
+      </div>
+      <button class="btn primary" type="submit">لنبدأ</button>
+    </form>
+    <div class="modal" id="resumeBox" hidden role="dialog" aria-modal="true" aria-labelledby="rTitle">
+      <p class="mhead">مطبخ الكسور</p>
+      <h2 id="rTitle"></h2>
+      <p id="resumeTxt"></p>
+      <div class="center" style="margin-top:0"><button class="btn primary" type="button" id="resumeBtn">أكمل من حيث توقفت</button><button class="btn" type="button" id="freshBtn">ابدأ من جديد</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+"use strict";
+{
+/* ================= helpers ================= */
+const G = window.gsap || null;
+const RM = !G || matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (G) gsap.defaults({ ease: "power3.out", duration: .5 });
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const el = (t, cls, html) => { const e = document.createElement(t); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const HD = "٠١٢٣٤٥٦٧٨٩";
+const ar = n => String(n).replace(/[0-9]/g, d => HD[d]);
+const toLatin = s => String(s).replace(/[٠-٩]/g, d => HD.indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\s/g, "");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const later = (ms, f) => setTimeout(f, RM ? 0 : ms);
+const fmt = x => Number.isInteger(x) ? ar(x) : ar(Math.floor(x)) + "٫٥";
+const piecesWord = n => n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتان" : n <= 10 ? ar(n) + " قطع" : ar(n) + " قطعة";
+
+/* fraction markup. A whole number is a fraction with its «coat» (/١) hidden. */
+const vv = n => `<span class="v"><span class="num">${ar(n)}</span></span>`;
+const frH = (n, d, cls = "") => `<span class="fr ${cls}"><span class="nu">${vv(n)}</span><span class="bar"></span><span class="de">${vv(d)}</span></span>`;
+const termH = (T, first) => frH(T.n, T.w ? 1 : T.d, T.w ? (first ? "whole dividend" : "whole") : "");
+const F = (n, d) => d === 1 ? `<span class="f-in">${ar(n)}</span>` : `<span class="fr">${vv(n)}<span class="bar"></span>${vv(d)}</span>`.replace(/<span class="v">/g, '<span class="v">');
+/* inline fraction for sentences: stacked, small */
+const f = (n, d) => d === 1 ? `<b class="f-in">${ar(n)}</b>` : `<span class="fr"><span class="nu">${ar(n)}</span><span class="bar"></span><span class="de">${ar(d)}</span></span>`;
+const Tf = T => T.w ? f(T.n, 1) : f(T.n, T.d);
+/* always stacked, even when the denominator is 1 */
+const fS = (n, d) => `<span class="fr"><span class="nu">${ar(n)}</span><span class="bar"></span><span class="de">${ar(d)}</span></span>`;
+
+/* ================= sound ================= */
+let soundOn = true, AC = null;
+function tone(fs, dur, type, vol) {
+  if (!soundOn) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = AC.currentTime;
+    fs.forEach((fq, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type || "sine"; o.frequency.value = fq; const st = t0 + i * dur; g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(vol || .14, st + .01); g.gain.exponentialRampToValueAtTime(.001, st + dur * 1.8); o.connect(g); g.connect(AC.destination); o.start(st); o.stop(st + dur * 2); });
+  } catch (e) {}
+}
+const sfx = {
+  tap: () => tone([660], .05, "triangle", .07),
+  ok: () => tone([523, 659, 784], .09),
+  bad: () => tone([300, 240], .12, "sawtooth", .06),
+  win: () => tone([523, 659, 784, 1047], .12),
+  flip: () => tone([392, 523, 659, 880, 659], .06, "square", .05),
+  pin: () => tone([880, 440], .05, "triangle", .09),
+  strike: () => tone([1200, 900, 600], .04, "sawtooth", .04),
+  pop: () => tone([740, 988], .06, "triangle", .08)
+};
+$("#soundBtn").onclick = e => { soundOn = !soundOn; e.currentTarget.setAttribute("aria-pressed", soundOn); };
+
+/* ================= helper character ================= */
+const oTpl = $("#owlTpl").content;
+$("#owlSmall").appendChild(oTpl.cloneNode(true));
+$("#owlBig").appendChild(oTpl.cloneNode(true));
+const owl = $("#owlSmall svg");
+let W = null;
+let student = "";
+const nm = () => esc(student);
+function say(html, kind) {
+  const b = $("#bubble");
+  b.className = "bubble" + (kind ? " " + kind : "");
+  $("#bubbleTxt").innerHTML = html;
+  if (G && !RM) gsap.fromTo(b, { scale: .96 }, { scale: 1, duration: .35, ease: "back.out(2)" });
+}
+function hop() { if (G && !RM) { gsap.fromTo(owl, { y: 0 }, { y: -18, duration: .2, yoyo: true, repeat: 1, ease: "power2.out" }); spin(); } }
+function spin() { if (G && !RM) gsap.to("#owlSmall .wheel", { rotation: "+=720", svgOrigin: "96 52", duration: .8, ease: "power2.out", overwrite: false }); }
+function shake() { if (G && !RM) gsap.fromTo(owl, { rotation: 0 }, { keyframes: [{ rotation: -10 }, { rotation: 9 }, { rotation: -6 }, { rotation: 0 }], duration: .5, transformOrigin: "50% 90%" }); }
+if (G && !RM) {
+  gsap.to("#owlSmall .wheel", { rotation: 360, svgOrigin: "96 52", duration: 6, repeat: -1, ease: "none" });
+  gsap.to("#owlSmall .eyes", { scaleY: .12, svgOrigin: "50 44", duration: .08, yoyo: true, repeat: -1, repeatDelay: 3.2 });
+}
+const good = () => { sfx.ok(); hop(); };
+const oops = () => { sfx.bad(); shake(); };
+const PRAISE = ["عمل رائع!", "إجابة ممتازة!", "أحسنت!", "رائع جدًا!", "ممتاز!"];
+const praise = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
+
+/* scroll a node above the helper bubble, only if needed */
+function view(node) {
+  if (!node) return;
+  const r = node.getBoundingClientRect(), top = 70, bottom = innerHeight - 130;
+  if (r.top >= top && r.bottom <= bottom) return;
+  node.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "center" });
+}
+function sparkle(node, n = 14) {
+  if (!G || RM || !node) return;
+  const r = node.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const cols = ["#e2553a", "#ffd84a", "#2867d6", "#169a68", "#d03a72"];
+  for (let i = 0; i < n; i++) {
+    const p = el("i", "spark"); p.style.left = cx + "px"; p.style.top = cy + "px"; p.style.background = cols[i % 5];
+    if (i % 2) p.style.borderRadius = "50%";
+    document.body.appendChild(p);
+    const a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 70;
+    gsap.to(p, { x: Math.cos(a) * d, y: Math.sin(a) * d, rotation: Math.random() * 360, autoAlpha: 0, duration: .8 + Math.random() * .4, ease: "power2.out", onComplete: () => p.remove() });
+  }
+}
+
+/* ================= pointing hand: shows where to tap ================= */
+const HAND = `<svg viewBox="0 0 34 40" aria-hidden="true"><path d="M13 3.5c0-1.7 1.3-3 3-3s3 1.3 3 3V16l1.2-.6c1.4-.6 3 0 3.6 1.4l.2.6 1-.4c1.4-.5 3 .2 3.5 1.6l.3.9.9-.2c1.5-.3 3 .7 3.2 2.2.6 4 .4 8.6-1.6 12.2-1.6 2.9-4.4 4.8-7.8 4.8h-4.6c-3 0-5.7-1.6-7.2-4.2L3.3 24c-.8-1.4-.3-3.2 1.1-4 1.3-.7 2.9-.3 3.8.9L13 26z" fill="#fff" stroke="#1b2a57" stroke-width="2" stroke-linejoin="round"/></svg>`;
+let ptr = null;
+function clearPointer() { if (ptr) { if (G) gsap.killTweensOf(ptr); ptr.parentNode && ptr.parentNode.removeChild(ptr); ptr = null; } }
+function pointAt(target, label) {
+  clearPointer();
+  if (!target || !target.isConnected) return;
+  const r = target.getBoundingClientRect();
+  ptr = el("div", "pointer", `${HAND}<span>${label || "اضغط هنا"}</span>`);
+  ptr.style.left = (r.left + r.width / 2 + scrollX) + "px";
+  ptr.style.top = (r.bottom + scrollY + 2) + "px";
+  document.body.appendChild(ptr);
+  if (G && !RM) gsap.fromTo(ptr, { y: 10 }, { y: 0, duration: .55, repeat: -1, yoyo: true, ease: "sine.inOut" });
+  target.addEventListener("click", clearPointer, { once: true });
+}
+
+/* ================= icons ================= */
+const IC = {
+  pin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16v6"/><path d="M7 3h10l-2 4v4l3 5H6l3-5V7z"/></svg>`,
+  times: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+  flip: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3v13"/><path d="M13.5 12.5 17 16l3.5-3.5"/><path d="M7 21V8"/><path d="M3.5 11.5 7 8l3.5 3.5"/></svg>`,
+  bulb: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>`,
+  next: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>`
+};
+
+/* ================= food drawings ================= */
+/* kind: "pizza" | "cake"; on: array of slice states: 0 empty, 1 food, or a colour string */
+function food(kind, parts, on, cls = "") {
+  const cx = 50, cy = 50, r = 44;
+  const fill = kind === "pizza" ? "#ffcd56" : "#f7a8c4", off = kind === "pizza" ? "#fbf3e3" : "#fdf0f5";
+  const edge = kind === "pizza" ? "#d98a2b" : "#e88db2";
+  let s = `<svg class="food ${cls}" viewBox="-4 -4 108 108" role="img" aria-label="${kind === "pizza" ? "بيتزا" : "كعكة"} مقسّمة إلى ${ar(parts)} ${parts <= 10 ? "قطع" : "قطعة"} متساوية">`;
+  s += `<circle cx="50" cy="50" r="${r + 4}" fill="#fff" stroke="#c5cfe9" stroke-width="1.5"/>`;
+  for (let i = 0; i < parts; i++) {
+    const a0 = (-90 + 360 * i / parts) * Math.PI / 180, a1 = (-90 + 360 * (i + 1) / parts) * Math.PI / 180, am = (a0 + a1) / 2;
+    const st = on[i] || 0, col = st === 0 ? off : st === 1 ? fill : st;
+    const d = parts === 1 ? `M${cx - r} ${cy} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0` :
+      `M${cx} ${cy} L${(cx + r * Math.cos(a0)).toFixed(2)} ${(cy + r * Math.sin(a0)).toFixed(2)} A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${(cx + r * Math.cos(a1)).toFixed(2)} ${(cy + r * Math.sin(a1)).toFixed(2)} Z`;
+    s += `<g class="sl" data-i="${i}"><path d="${d}" fill="${col}" stroke="${st === 0 ? "#e5d6bd" : "#fff"}" stroke-width="${st === 0 ? 1.4 : 2}" ${st === 0 ? 'stroke-dasharray="3 3"' : ""}/>`;
+    if (st !== 0) {
+      const mx = cx + r * .58 * Math.cos(am), my = cy + r * .58 * Math.sin(am);
+      if (kind === "pizza") s += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5" fill="#c8342c"/><circle cx="${(cx + r * .3 * Math.cos(am + .25)).toFixed(1)}" cy="${(cy + r * .3 * Math.sin(am + .25)).toFixed(1)}" r="2.2" fill="#3f8a3a"/>`;
+      else s += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.6" fill="#d0303f"/><circle cx="${(mx - 1.5).toFixed(1)}" cy="${(my - 1.6).toFixed(1)}" r="1.3" fill="#fff" opacity=".7"/>`;
+    }
+    s += `</g>`;
+  }
+  if (on.some(x => x)) s += `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${edge}" stroke-width="${kind === "pizza" ? 5 : 3.5}" ${kind === "cake" ? 'stroke-dasharray="2 4" stroke-linecap="round"' : ""} pointer-events="none"/>`;
+  return s + `</svg>`;
+}
+function slabel(svgEl, i, parts, text) {
+  const am = ((-90 + 360 * (i + .5) / parts)) * Math.PI / 180, x = 50 + 44 * .58 * Math.cos(am), y = 50 + 44 * .58 * Math.sin(am);
+  const NS = "http://www.w3.org/2000/svg", g = document.createElementNS(NS, "g");
+  g.innerHTML = `<circle class="lab-bg" cx="${x}" cy="${y}" r="11"/><text class="lab" x="${x}" y="${y + 6}" text-anchor="middle">${text}</text>`;
+  svgEl.appendChild(g);
+  if (G && !RM) gsap.from(g, { scale: 0, transformOrigin: `${x}px ${y}px`, duration: .35, ease: "back.out(3)" });
+}
+/* tap-to-count: every filled slice is tappable once */
+function countSlices(host, done) {
+  let c = 0;
+  const total = $$(".sl", host).filter(g => g.querySelector("path").getAttribute("fill") !== "#fbf3e3" && g.querySelector("path").getAttribute("fill") !== "#fdf0f5");
+  total.forEach(g => {
+    g.classList.add("tap"); g.setAttribute("tabindex", "0"); g.setAttribute("role", "button");
+    const act = () => {
+      if (g.dataset.counted) return;
+      g.dataset.counted = 1; g.classList.remove("tap"); c++; spin();
+      const svg = g.ownerSVGElement, parts = $$(".sl", svg).length;
+      slabel(svg, +g.dataset.i, parts, ar(c)); sfx.pop();
+      const cnt = $(".count b", host); if (cnt) cnt.textContent = ar(c);
+      if (c === total.length) done(c);
+    };
+    g.addEventListener("click", act);
+    if (g === total[0]) later(500, () => { if (!g.dataset.counted) pointAt(g); });
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
+  });
+}
+
+/* ================= animations on the equation ================= */
+function coat(frEl, cb) {
+  /* a whole number is a fraction whose denominator 1 was hidden: show it */
+  if (!frEl.classList.contains("whole")) { cb && cb(); return; }
+  frEl.classList.remove("whole");
+  const parts = [frEl.querySelector(".bar"), frEl.querySelector(".de")];
+  if (G && !RM) gsap.fromTo(parts, { opacity: .14, scale: .6 }, { opacity: 1, scale: 1, duration: .5, stagger: .12, ease: "back.out(2.4)", onComplete: () => cb && cb() });
+  else cb && cb();
+  sfx.pop();
+}
+const HIDDEN1 = n => `العدد ${ar(n)} كسرٌ مقامه ${ar(1)} مخفي، يراه الأبطال فقط: ${ar(n)} = ${fS(n, 1)}`;
+/* before the flip, every whole number in the row shows its hidden 1 */
+function revealWholes(row, cb) {
+  const ws = $$(".fr.whole:not(.dividend)", row);
+  if (!ws.length) { cb(); return; }
+  const n = toLatin(ws[0].querySelector(".nu .num").textContent);
+  say(`${HIDDEN1(+n)}. ها هو يظهر!`, "tip");
+  ws.forEach(w => coat(w));
+  later(1300, cb);
+}
+function pinDrop(term) {
+  term.classList.add("fixed");
+  let p = term.querySelector(".pin");
+  if (!p) { p = el("span", "pin"); p.appendChild($("#pinTpl").content.cloneNode(true)); term.appendChild(p); }
+  sfx.pin();
+  if (G && !RM) gsap.fromTo(p, { y: -60, rotation: -35, autoAlpha: 0 }, { y: 0, rotation: 0, autoAlpha: 1, duration: .7, ease: "bounce.out" });
+  else p.style.opacity = 1;
+}
+function opSwap(op) {
+  sfx.pop();
+  if (!G || RM) { op.textContent = "×"; op.classList.add("mul"); return; }
+  gsap.to(op, { rotation: 180, scale: 0, duration: .25, ease: "power2.in", onComplete: () => { op.textContent = "×"; op.classList.add("mul"); gsap.fromTo(op, { rotation: -120, scale: 0 }, { rotation: 0, scale: 1, duration: .5, ease: "back.out(3)" }); } });
+}
+function flip(frEl, cb) {
+  /* the number card turns over top-to-bottom: what was on top lands at the bottom */
+  const nu = frEl.querySelector(".nu"), de = frEl.querySelector(".de");
+  const swap = () => { const t = nu.innerHTML; nu.innerHTML = de.innerHTML; de.innerHTML = t; frEl.parentElement.classList.add("flipped"); };
+  sfx.flip();
+  if (!G || RM) { swap(); cb && cb(); return; }
+  gsap.timeline({ onComplete: () => { gsap.set(frEl, { clearProps: "transform" }); cb && cb(); } })
+    .to(frEl, { y: -20, scale: 1.14, duration: .22, ease: "power2.out" })
+    .to(frEl, { rotationX: 90, transformPerspective: 420, duration: .2, ease: "power2.in" })
+    .add(swap)
+    .fromTo(frEl, { rotationX: -90, transformPerspective: 420 }, { rotationX: 0, duration: .34, ease: "back.out(2.4)" })
+    .add(() => sparkle(frEl, 10), "<.1")
+    .to(frEl, { y: 0, scale: 1, duration: .45, ease: "bounce.out" });
+}
+/* strike one number and write the reduced one beside it */
+function strike(v, newVal, k) {
+  v.classList.add("struck", "k" + k);
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("class", "slash"); s.setAttribute("viewBox", "0 0 30 30"); s.setAttribute("preserveAspectRatio", "none"); s.setAttribute("aria-hidden", "true");
+  s.innerHTML = `<path d="M27 4 C 20 9, 11 18, 3 26"/>`;
+  const nv = el("b", "newv", ar(newVal));
+  v.appendChild(s); v.appendChild(nv);
+  sfx.strike();
+  if (G && !RM) {
+    gsap.fromTo(s.querySelector("path"), { strokeDashoffset: 44 }, { strokeDashoffset: 0, duration: .35, ease: "power2.out" });
+    gsap.from(nv, { scale: 0, y: 8, autoAlpha: 0, duration: .45, delay: .3, ease: "back.out(3)" });
+  }
+}
+const cellsOf = row => $$(".term .v", row).map((v, i) => ({ v, top: i % 2 === 0, struck: !!v.querySelector(".newv"), val: +toLatin((v.querySelector(".newv") || v.querySelector(".num")).textContent) }));
+
+/* the equation row: A ÷ B */
+function eqRow(A, B) {
+  return `<div class="eq"><span class="term ta">${termH(A, true)}</span><span class="op">÷</span><span class="term tb">${termH(B)}</span><span class="rest"></span></div>`;
+}
+const product = cells => [cells[0].val * cells[2].val, cells[1].val * cells[3].val];
+function resultMarkup(p, q) {
+  const g = gcd(p, q);
+  if (q === 1) return `<span class="eqs">=</span><span class="term res"><span>${ar(p)}</span></span>`;
+  let h = `<span class="eqs">=</span><span class="term">${frH(p, q)}</span>`;
+  if (g > 1 || q === 1) { const P = p / g, Q = q / g; h += `<span class="eqs">=</span><span class="term res">${Q === 1 ? `<span>${ar(P)}</span>` : frH(P, Q)}</span>`; }
+  else h = h.replace('<span class="term">', '<span class="term res">');
+  return h;
+}
+
+/* ================= popup windows ================= */
+function entrance(ov, box, peek) {
+  if (!G || RM) return;
+  const tl = gsap.timeline();
+  tl.fromTo(ov, { autoAlpha: 0 }, { autoAlpha: 1, duration: .25, ease: "none" })
+    .fromTo(box, { y: -46, rotation: -2.5, scale: .94, autoAlpha: 0 }, { y: 0, rotation: 0, scale: 1, autoAlpha: 1, duration: .65, ease: "back.out(1.6)" }, "-=.05");
+  if (peek) tl.fromTo(peek, { y: 46 }, { y: 0, duration: .55, ease: "back.out(2.2)" }, "-=.3")
+    .fromTo(peek.querySelector(".hat"), { rotation: -18 }, { rotation: 0, svgOrigin: "50 22", duration: .8, ease: "elastic.out(1,.35)" }, "-=.25");
+  return tl;
+}
+function popup(inner, btnLabel) {
+  const back = document.activeElement;
+  const ov = el("div", "overlay", `<div class="popwrap"><div class="owlpeek"></div><div class="modal" role="dialog" aria-modal="true">${inner}<button class="btn primary" type="button" data-close>${btnLabel || "حسنًا"}</button></div></div>`);
+  $(".owlpeek", ov).appendChild(oTpl.cloneNode(true));
+  document.body.appendChild(ov);
+  entrance(ov, $(".modal", ov), $(".owlpeek", ov));
+  const close = () => {
+    document.removeEventListener("keydown", onKey);
+    const rm = () => { ov.remove(); back && back.focus && back.focus({ preventScroll: true }); };
+    if (G && !RM) gsap.to(ov, { autoAlpha: 0, duration: .2, ease: "power2.in", onComplete: rm }); else rm();
+  };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  $("[data-close]", ov).onclick = () => { sfx.tap(); close(); };
+  ov.addEventListener("click", e => { if (e.target === ov) close(); });
+  setTimeout(() => $("[data-close]", ov).focus({ preventScroll: true }), 50);
+  return ov;
+}
+$("#ruleBtn").onclick = () => { sfx.tap(); popup(`<p class="mhead">تذكير بالقاعدة</p>${RULE_HTML}`); };
+
+/* ================= menu ================= */
+const done = { 1: false, 2: false, 3: false };
+const ART = {
+  1: `<svg class="art" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8 L92 86 Q50 100 8 86 Z" fill="#ffcd56" stroke="#d98a2b" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="44" r="7" fill="#c8342c"/><circle cx="36" cy="70" r="7" fill="#c8342c"/><circle cx="64" cy="72" r="6" fill="#c8342c"/><circle cx="56" cy="58" r="2.6" fill="#3f8a3a"/><circle cx="42" cy="56" r="2.6" fill="#3f8a3a"/></svg>`,
+  2: `<svg class="art" viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="44" text-anchor="middle" font-family="Lalezar" font-size="40" fill="#1b2a57">${ar(4)}</text><rect x="22" y="50" width="56" height="5" rx="2.5" fill="#1b2a57"/><text x="50" y="92" text-anchor="middle" font-family="Lalezar" font-size="40" fill="#1b2a57">${ar(8)}</text><path d="M34 34 L66 18" stroke="#7d4ad6" stroke-width="5" stroke-linecap="round"/><path d="M34 82 L66 66" stroke="#7d4ad6" stroke-width="5" stroke-linecap="round"/><text x="80" y="22" font-family="Lalezar" font-size="22" fill="#7d4ad6">${ar(1)}</text><text x="80" y="76" font-family="Lalezar" font-size="22" fill="#7d4ad6">${ar(2)}</text></svg>`,
+  3: `<svg class="art" viewBox="0 0 100 100" aria-hidden="true"><rect x="18" y="8" width="64" height="84" rx="8" fill="#fff" stroke="#1b2a57" stroke-width="3"/><path d="M30 28h40M30 44h40M30 60h26" stroke="#c5cfe9" stroke-width="5" stroke-linecap="round"/><circle cx="70" cy="74" r="16" fill="#169a68"/><path d="M62 74l5 5 10-11" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+};
+const MCOL = { 1: "#ffcd56", 2: "var(--pen)", 3: "var(--flip)" };
+const MENU = [
+  { id: 1, no: 1, t: "التذكير والأمثلة", s: "حكاية البيتزا، والقاعدة، وسحر الاختصار" },
+  { id: 3, no: 2, t: "ورقة العمل", s: "ورقة عمل من ١٠ درجات، وقسّوم يساعدك ٣ مرات" }
+];
+let cur = "menu";
+function showOnly(id) {
+  cur = id; clearPointer();
+  ["menu", "st1", "st2", "st3"].forEach(x => $("#" + x).hidden = x !== id);
+  scrollTo({ top: 0, behavior: "auto" });
+  save();
+}
+
+/* ================= autosave (this browser only) ================= */
+const SAVE_KEY = "fracDiv:" + location.pathname;
+function save() {
+  if (!student) return;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, name: student, done, screen: cur, ws: cur === "st3" && W ? { res: W.res, hints: W.hints, hinted: W.hinted } : null, at: Date.now() })); } catch (e) {}
+}
+function loadSave() { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); return d && d.v === 1 && typeof d.name === "string" && d.name.trim() ? d : null; } catch (e) { return null; } }
+function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+/* one worksheet submission per device: the lesson stays open, the worksheet does not repeat */
+const LOCK_KEY = "fracDiv:submitted:" + location.pathname;
+function lockGet() { try { const d = JSON.parse(localStorage.getItem(LOCK_KEY)); return d && Array.isArray(d.res) ? d : null; } catch (e) { return null; } }
+function lockSet(d) { try { localStorage.setItem(LOCK_KEY, JSON.stringify(d)); } catch (e) {} }
+function openMenu() {
+  showOnly("menu");
+  $("#menuTitle").textContent = `ماذا تختار يا ${student}: التذكير أم ورقة العمل؟`;
+  if (done[2]) done[1] = true;
+  const L = lockGet(); if (L) done[3] = true;
+  $("#mgrid").innerHTML = MENU.map(m => `<button type="button" class="mcard" data-m="${m.id}" style="--bc:${MCOL[m.id]}"><span class="no">${ar(m.no)}</span>${(m.id === 1 ? done[2] : done[m.id]) ? `<span class="tick">${IC.check}</span>` : ""}${ART[m.id]}<strong>${m.t}</strong><small>${m.id === 3 && L ? `سلّمتها: ${fmt(L.res.reduce((a, b) => a + b, 0))} من ١٠` : m.s}</small></button>`).join("");
+  $$("#mgrid .mcard").forEach(b => b.onclick = () => { sfx.tap(); go(+b.dataset.m); });
+  if (G && !RM) gsap.from("#mgrid .mcard", { y: 18, autoAlpha: 0, stagger: .08 });
+  say(done[3] ? `سلّمت ورقة العمل يا ${nm()}. يمكنك مراجعة التذكير والأمثلة متى شئت.` : done[2] ? `راجعت التذكير والأمثلة يا ${nm()}. أنت جاهز لورقة العمل!` : `إذا أردت أن تتذكر القاعدة أولًا فاختر «التذكير والأمثلة»، وإذا كنت جاهزًا فابدأ ورقة العمل.`);
+}
+$("#menuBtn").onclick = () => { sfx.tap(); openMenu(); };
+$("#toS2").onclick = () => { sfx.tap(); station2(); };
+function go(id) { if (id === 1) station1(); else if (id === 2) station2(); else station3(); }
+
+function stepper(host, labels, cur) {
+  host.innerHTML = labels.map((l, i) => `<span class="${i < cur ? "done" : i === cur ? "cur" : ""}"><b>${ar(i + 1)}</b>${l}</span>`).join("");
+}
+function panel(host, n, title) {
+  const p = el("div", "panel", `<div class="ph"><h3>${title}</h3></div>`);
+  host.appendChild(p);
+  if (G && !RM) gsap.from(p, { y: 24, autoAlpha: 0, duration: .5 });
+  return p;
+}
+function nextBtn(host, label, fn) {
+  const w = el("div", "center");
+  const b = el("button", "btn primary", `${label} ${IC.next}`); b.type = "button";
+  b.onclick = () => { sfx.tap(); b.disabled = true; w.remove(); fn(); };
+  w.appendChild(b); host.appendChild(w);
+  later(200, () => view(w));
+  return b;
+}
+
+/* ================= rule demo: ثبّت، اضرب، اقلب ================= */
+/* A, B: {n, d, w}; choices: optional list of [n,d] answers to pick from */
+function ruleDemo(host, A, B, opt) {
+  const box = el("div", "", `${eqRow(A, B)}<div class="verbs">
+    <button type="button" class="verb next" data-k="0">${IC.pin}ثبّت</button>
+    <button type="button" class="verb" data-k="1">${IC.times}اضرب</button>
+    <button type="button" class="verb" data-k="2">${IC.flip}اقلب</button></div><div class="after"></div>`);
+  host.appendChild(box);
+  const row = $(".eq", box), ta = $(".ta", row), tb = $(".tb", row), op = $(".op", row);
+  const verbs = $$(".verb", box);
+  const NAMES = ["ثبّت", "اضرب", "اقلب"];
+  let k = 0;
+  const after = () => {
+    const cells = cellsOf(row); const [p, q] = product(cells); const g = gcd(p, q), P = p / g, Q = q / g;
+    const showFull = () => {
+      $(".rest", row).innerHTML = resultMarkup(p, q);
+      if (G && !RM) gsap.from($$(".rest > *", row), { x: -16, autoAlpha: 0, stagger: .12, duration: .4 });
+      const c = el("p", "calc", A.w ? `نضرب العدد في البسط: ${ar(cells[0].val)} × ${ar(cells[2].val)} = ${ar(p)}${q > 1 ? `، والمقام ${ar(q)}` : ""}.` : `البسط × البسط: ${ar(cells[0].val)} × ${ar(cells[2].val)} = ${ar(p)}، والمقام × المقام: ${ar(cells[1].val)} × ${ar(cells[3].val)} = ${ar(q)}${g > 1 && Q !== 1 ? `، ثم نبسّط بالقسمة على ${ar(g)}` : ""}${Q === 1 && q > 1 ? `، و${fS(p, q)} = ${ar(P)}` : ""}.`);
+      $(".after", box).appendChild(c);
+      if (opt.onDone) opt.onDone(P, Q);
+    };
+    if (!opt.choices) { later(250, showFull); return; }
+    const a = $(".after", box);
+    a.innerHTML = `<div class="ask"><p>ما الناتج في أبسط صورة؟</p><div class="opts"></div></div>`;
+    const o = $(".opts", a);
+    opt.choices.forEach(([cn, cd]) => {
+      const b = el("button", "opt", F(cn, cd)); b.type = "button";
+      b.onclick = () => {
+        if (cn * Q === cd * P) {
+          $$(".opt", o).forEach(x => { x.disabled = true; if (x !== b) x.classList.add("dim"); });
+          b.classList.add("ok"); good(); a.querySelector(".ask p").textContent = praise();
+          showFull();
+        } else {
+          b.classList.add("bad"); b.disabled = true; oops();
+          say(opt.why ? opt.why(cn, cd) : `ليس هذا. اضرب البسط في البسط، والمقام في المقام.`, "bad");
+        }
+      };
+      o.appendChild(b);
+    });
+    later(150, () => view(a));
+  };
+  later(600, () => { if (k === 0) pointAt(verbs[0]); });
+  verbs.forEach(b => b.onclick = () => {
+    const i = +b.dataset.k;
+    if (i < k) return;
+    if (i !== k) { oops(); say(`الترتيب يا ${nm()}: «${NAMES[k]}» أولًا. نقولها معًا: ثبّت، اضرب، اقلب.`, "tip"); return; }
+    b.classList.remove("next"); b.classList.add("done"); b.disabled = true; k++;
+    if (verbs[k]) { verbs[k].classList.add("next"); const want = k; later(800, () => { if (k === want) pointAt(verbs[want]); }); }
+    if (i === 0) {
+      pinDrop(ta); say(`ثبّت: ${A.w ? "العدد" : "الكسر"} الأول يبقى كما هو، لا نغيّره.`);
+    } else if (i === 1) {
+      opSwap(op); say(`اضرب: نحوّل إشارة القسمة ÷ إلى ضرب ×.`);
+    } else {
+      revealWholes(row, () => flip($(".fr", tb), () => {
+        good(); say(`اقلب: البسط صار مقامًا، والمقام صار بسطًا! هذا هو المقلوب.`, "ok");
+        if (!opt.pairs) { later(500, after); return; }
+        later(1200, () => {
+          say(`قبل أن نضرب: هل نستطيع أن نختصر؟`);
+          cancelEngine(row, cellsOf(row), { mode: "guided", pairs: opt.pairs, ask: $(".after", box),
+            onErr: m => { oops(); say(m, "bad"); },
+            onStrike: () => { good(); say(`${praise()} صارت الأعداد أصغر، والضرب أسهل.`, "ok"); },
+            onDone: () => later(700, after) });
+        });
+      }));
+    }
+  });
+  return box;
+}
+
+const RULE_HTML = `<div class="rulecard"><p class="rk">وصفة قسّوم لقسمة الكسور</p>
+  <ol class="rsteps"><li style="--vc:var(--keep)"><b>ثبّت</b><span>الكسر الأول كما هو</span></li><li style="--vc:var(--mul)"><b>اضرب</b><span>إشارة ÷ تصبح ×</span></li><li style="--vc:var(--flip)"><b>اقلب</b><span>الكسر الثاني: البسط مكان المقام</span></li></ol>
+  <p class="rnote">أي: نضرب الأول في <b>مقلوب</b> الثاني، ونختصر قبل أن نضرب.<br>وإذا قسمنا على عدد صحيح، فهو كسرٌ مقامه ${ar(1)} مخفي، يراه الأبطال فقط: ${ar(3)} = <span class="fr"><span class="nu">${ar(3)}</span><span class="bar"></span><span class="de">${ar(1)}</span></span></p></div>`;
+
+/* ================= station 1 ================= */
+const S1 = ["الحكاية", "القاعدة", "كسر ÷ كسر", "كسر ÷ عدد"];
+function station1() {
+  showOnly("st1");
+  const body = $("#st1body"); body.innerHTML = "";
+  stepper($("#step1"), S1, 0);
+  /* 1. pizza story: 3 ÷ 1/2 */
+  const p1 = panel(body, 1, "حفلة البيتزا");
+  p1.insertAdjacentHTML("beforeend", `<p class="story">حضّر الروبوت قسّوم <b>٣ بيتزات</b> لحفلة الصف، وقطّع بقطّاعته كل بيتزا إلى نصفين. كل طالب يأكل <b>نصف بيتزا</b>. كم طالبًا يأكل؟</p>
+    <div class="foods">${food("pizza", 2, [1, 1])}${food("pizza", 2, [1, 1])}${food("pizza", 2, [1, 1])}</div>
+    <p class="cap">ثلاث بيتزات، كل واحدة مقسّمة إلى قطعتين متساويتين</p>
+    <div class="center"><span class="count">عددت: <b>٠</b></span></div>`);
+  say(`أهلًا يا ${nm()}! اضغط على كل نصف بيتزا لنعدّ الأنصاف معًا.`);
+  countSlices(p1, () => {
+    good();
+    p1.insertAdjacentHTML("beforeend", `<div class="eq" style="font-size:38px"><span class="term">${frH(3, 1, "whole dividend")}</span><span class="op">÷</span><span class="term">${frH(1, 2)}</span><span class="eqs">=</span><span class="term res"><span>${ar(6)}</span></span></div><p class="note" style="text-align:center">في ٣ بيتزات يوجد ٦ أنصاف، إذن يأكل ٦ طلاب.</p>`);
+    if (G && !RM) gsap.from($$(".eq > *", p1), { y: 14, autoAlpha: 0, stagger: .1 });
+    say(`${praise()} عددت ٦ أنصاف. لكن ماذا لو كانت ٢٠ بيتزا؟ العدّ يتعب! عندي قاعدة سحرية أسرع.`, "ok");
+    nextBtn(body, "القاعدة السحرية", rulePart);
+  });
+  /* 2. the rule */
+  function rulePart() {
+    stepper($("#step1"), S1, 1);
+    const p2 = panel(body, 2, "القاعدة السحرية");
+    p2.insertAdjacentHTML("beforeend", `${RULE_HTML}<p class="story">جرّب الوصفة على مسألة البيتزا. اضغط الأزرار بالترتيب:</p>`);
+    if (G && !RM) gsap.from($$(".rsteps li", p2), { y: 24, autoAlpha: 0, stagger: .14, duration: .45 });
+    say(`اضغط «ثبّت» يا ${nm()}، وراقب ماذا يحدث.`);
+    ruleDemo(p2, { n: 3, w: true }, { n: 1, d: 2 }, {
+      onDone: () => {
+        later(400, () => {
+          say(`${praise()} ${ar(6)} طلاب، النتيجة نفسها التي وجدناها بالعدّ، لكن أسرع!`, "ok");
+          p2.insertAdjacentHTML("beforeend", `<p class="note" style="text-align:center">هذا مثال على <b>قسمة عدد صحيح على كسر</b>.</p>`);
+          nextBtn(body, "مثال: كسر ÷ كسر", ex2);
+        });
+      }
+    });
+  }
+  /* 3. fraction ÷ fraction with a pizza: 1/2 ÷ 1/4 */
+  function ex2() {
+    stepper($("#step1"), S1, 2);
+    const p3 = panel(body, 3, "كسر ÷ كسر");
+    p3.insertAdjacentHTML("beforeend", `<p class="story">بقي نصف بيتزا. يريد قسّوم تقطيعه قطعًا، كل قطعة <b>ربع بيتزا</b>. كم قطعة نحصل عليها؟ اضغط على القطع لتعدّها.</p>
+      <div class="foods">${food("pizza", 4, [1, 1, 0, 0], "big")}</div>
+      <p class="cap">بيتزا مقسّمة إلى ٤ قطع متساوية، الملوّن منها قطعتان (نصف البيتزا)</p>
+      <div class="center"><span class="count">عددت: <b>٠</b></span></div>`);
+    say(`كم ربعًا في نصف البيتزا؟ اضغط على القطع يا ${nm()}.`);
+    countSlices(p3, () => {
+      good(); say(`قطعتان! الآن نتأكد بالقاعدة: ثبّت، اضرب، اقلب.`, "ok");
+      const w = el("div"); p3.appendChild(w);
+      ruleDemo(w, { n: 1, d: 2 }, { n: 1, d: 4 }, {
+        pairs: [[2, 1]],
+        choices: [[1, 8], [2, 1], [1, 2]],
+        why: (n, d) => n === 1 && d === 8 ? `${f(1, 8)} يعني أنك ضربت دون أن تقلب. انظر إلى الأعداد الجديدة بعد الاختصار.` : `اضرب الأعداد الجديدة: البسط ${ar(1)} × ${ar(2)}، والمقام ${ar(1)} × ${ar(1)}.`,
+        onDone: () => later(500, () => { say(`${praise()} الناتج ${ar(2)}، أي قطعتان كما عددنا.`, "ok"); nextBtn(body, "مثال: كسر ÷ عدد صحيح", ex3); })
+      });
+      later(300, () => view(w));
+    });
+  }
+  /* 4. fraction ÷ whole with a cake: 1/2 ÷ 3 */
+  function ex3() {
+    stepper($("#step1"), S1, 3);
+    const p4 = panel(body, 4, "كسر ÷ عدد صحيح");
+    p4.insertAdjacentHTML("beforeend", `<p class="story">عند قسّوم <b>نصف كعكة</b>، ويريد أن يقسمه بالتساوي على <b>٣ أصدقاء</b>. كم يأخذ كل صديق من الكعكة؟</p>
+      <div class="foods" id="cakeBox">${food("cake", 2, [1, 0], "big")}</div>
+      <p class="cap" id="cakeCap">كعكة مقسّمة إلى قطعتين متساويتين، الملوّن منها قطعة واحدة</p>
+      <div class="center"><button type="button" class="btn primary sm" id="cutBtn">قسّم النصف على ٣</button></div>`);
+    say(`اضغط «قسّم» لنقطع نصف الكعكة إلى ٣ قطع متساوية.`);
+    later(500, () => pointAt($("#cutBtn")));
+    $("#cutBtn").onclick = e => {
+      e.currentTarget.parentElement.remove(); sfx.strike(); spin();
+      $("#cakeBox").innerHTML = food("cake", 6, ["#e2553a", "#2867d6", "#169a68", 0, 0, 0], "big");
+      $("#cakeCap").textContent = "الكعكة الآن مقسّمة إلى ٦ قطع متساوية، ولكل صديق قطعة واحدة بلون مختلف";
+      if (G && !RM) gsap.from($$("#cakeBox .sl", p4).slice(0, 3), { scale: .6, autoAlpha: 0, transformOrigin: "50px 50px", stagger: .2, duration: .5, ease: "back.out(2)" });
+      later(700, () => {
+        say(`كل صديق يأخذ قطعة واحدة من ٦، أي ${f(1, 6)} الكعكة. لنتأكد بالقاعدة!`, "ok");
+        const w = el("div"); p4.appendChild(w);
+        ruleDemo(w, { n: 1, d: 2 }, { n: 3, w: true }, {
+          choices: [[3, 2], [1, 6], [2, 3]],
+          why: (n, d) => n === 3 && d === 2 ? `${f(3, 2)} أكبر من النصف نفسه! لم نقلب ${ar(3)}. مقلوب ${ar(3)} هو ${f(1, 3)}.` : `اضرب ${f(1, 2)} × ${f(1, 3)}: البسط ١ × ١، والمقام ٢ × ٣.`,
+          onDone: () => later(500, () => {
+            done[1] = true; save(); stepper($("#step1"), S1, 4);
+            say(`${praise()} أتقنت الأنواع الثلاثة يا ${nm()}. هيا نتعلم سحر الاختصار!`, "ok");
+            nextBtn(body, "إلى سحر الاختصار", station2);
+          })
+        });
+        later(300, () => view(w));
+      });
+    };
+  }
+}
+
+/* ================= cancellation engine ================= */
+/* cells: from cellsOf(row). mode "guided": pairs [[i,j],...] in order. mode "free": the student finds them.
+   api: onErr(msg), onDone(). Free mode also needs askHost and a «no more» button. */
+const WAND = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 34 L26 14" stroke="#1b2a57" stroke-width="5" stroke-linecap="round"/><path d="M8 34 L13 28.5" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M30 2 l2.6 5.6 6 .7 -4.5 4.1 1.2 6 -5.3 -3 -5.3 3 1.2 -6 -4.5 -4.1 6 -.7z" fill="#ffd84a" stroke="#b98b00" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+/* the wand flies from where it was pressed to the two numbers, taps them, then the questions start */
+function flyWand(from, a, b, cb) {
+  if (!G || RM || !from) { cb(); return; }
+  const f = from.getBoundingClientRect(), ra = a.v.getBoundingClientRect(), rb = b.v.getBoundingClientRect();
+  const w = el("div", "wandfly", WAND); document.body.appendChild(w);
+  sfx.flip();
+  gsap.timeline({ onComplete: () => { w.parentNode && w.parentNode.removeChild(w); cb(); } })
+    .set(w, { left: f.left + f.width / 2, top: f.top + f.height / 2, rotation: -20 })
+    .to(w, { left: ra.left + ra.width / 2 + 18, top: ra.top - 6, rotation: 10, duration: .5, ease: "power2.inOut" })
+    .to(w, { rotation: -25, duration: .12, yoyo: true, repeat: 1 })
+    .add(() => sparkle(a.v, 10))
+    .to(w, { left: rb.left + rb.width / 2 + 18, top: rb.top - 6, duration: .4, ease: "power2.inOut" })
+    .to(w, { rotation: -25, duration: .12, yoyo: true, repeat: 1 })
+    .add(() => sparkle(b.v, 10))
+    .to(w, { autoAlpha: 0, duration: .2 });
+}
+function cancelEngine(row, cells, o) {
+  let sel = null, k = 0, pairNo = 0, busy = false;
+  /* the pair buttons live just above the question area */
+  const wands = el("div", "wands"); o.ask.parentNode.insertBefore(wands, o.ask);
+  const usable = c => !c.struck && !(c.v.closest(".dividend") && !c.top); /* only the hidden 1 under a divided whole number is left out */
+  function renderWands() {
+    wands.innerHTML = "";
+    if (busy || o.done) return;
+    if (o.mode === "guided") {
+      if (k >= o.pairs.length) return;
+      const [i, j] = o.pairs[k];
+      wands.innerHTML = `<p>اضغط العصا السحرية لنختصر ${ar(cells[i].val)} و${ar(cells[j].val)}:</p>`;
+      const b = el("button", "wbtn", `${WAND}<span>${ar(cells[i].val)}</span><small>و</small><span>${ar(cells[j].val)}</span>`); b.type = "button";
+      b.onclick = () => { sfx.tap(); go(cells[i], cells[j], b); };
+      wands.appendChild(b);
+      later(300, () => pointAt(b));
+      return;
+    }
+    const tops = cells.filter(c => c.top && usable(c)), bots = cells.filter(c => !c.top && usable(c));
+    wands.innerHTML = `<p>اختر بالعصا السحرية عددًا من الأعلى وعددًا من الأسفل لنختصرهما:</p>`;
+    tops.forEach(a => bots.forEach(b => {
+      const bt = el("button", "wbtn", `${WAND}<span>${ar(a.val)}</span><small>و</small><span>${ar(b.val)}</span>`); bt.type = "button";
+      bt.setAttribute("aria-label", `اختصر ${ar(a.val)} من الأعلى مع ${ar(b.val)} من الأسفل`);
+      bt.onclick = () => { sfx.tap(); go(a, b, bt); };
+      wands.appendChild(bt);
+    }));
+  }
+  /* a chosen pair, from a wand button or from tapping the two numbers */
+  function go(a, b, btn) {
+    if (busy) return;
+    const g = gcd(a.val, b.val);
+    if (o.mode === "guided") {
+      k++; busy = true; renderWands();
+      flyWand(btn, a, b, () => kam(a, b, g, `نرى كلًّا من العددين ${ar(a.val)} و${ar(b.val)} في جدول الـ${ar(g)}، لنقسم على ${ar(g)}.<br>`));
+      return;
+    }
+    if (g === 1) {
+      if (btn) btn.classList.add("bad");
+      o.onErr(`لا نرى ${ar(a.val)} و${ar(b.val)} معًا في جدول أي عدد غير ${ar(1)}، فلا نختصرهما.`); return;
+    }
+    const ds = []; for (let d = 2; d <= Math.min(a.val, b.val); d++) if (a.val % d === 0 && b.val % d === 0) ds.push(d);
+    const pool = [2, 3, 4, 5, 6, 7, 8, 9].filter(d => !ds.includes(d));
+    const choices = [...ds.slice(-2)];
+    while (choices.length < 3) choices.push(pool.splice(Math.floor(Math.random() * Math.min(4, pool.length)), 1)[0]);
+    choices.sort((x, y) => x - y);
+    busy = true; renderWands();
+    flyWand(btn, a, b, () => ask(`في جدول أي عدد نرى ${ar(a.val)} و${ar(b.val)} معًا؟`, choices, d => a.val % d === 0 && b.val % d === 0,
+      d => `العدد ${ar(a.val % d ? a.val : b.val)} ليس في جدول الـ${ar(d)}. ابحث عن جدول فيه العددان معًا.`,
+      d => kam(a, b, d)));
+  }
+  const setTap = on => cells.forEach(c => { c.v.classList.toggle("tap", on && !c.struck); if (on && !c.struck) { c.v.tabIndex = 0; c.v.setAttribute("role", "button"); } else { c.v.removeAttribute("tabindex"); c.v.removeAttribute("role"); } });
+  const clearSel = () => { cells.forEach(c => c.v.classList.remove("sel")); sel = null; };
+  const remaining = () => { for (const a of cells) for (const b of cells) if (a.top && !b.top && gcd(a.val, b.val) > 1) return [a, b]; return null; };
+  /* one question with three answers; a wrong answer explains itself */
+  function ask(text, opts, isRight, whyWrong, onRight) {
+    o.ask.innerHTML = `<div class="ask"><p>${text}</p><div class="opts"></div></div>`;
+    const box = $(".opts", o.ask);
+    opts.forEach(x => {
+      const b = el("button", "opt", ar(x)); b.type = "button";
+      b.onclick = () => { if (isRight(x)) { sfx.ok(); o.ask.innerHTML = ""; onRight(x); } else { b.classList.add("bad"); b.disabled = true; o.onErr(whyWrong(x)); } };
+      box.appendChild(b);
+    });
+    later(100, () => view(o.ask));
+  }
+  const kamOpts = (x, d) => { const q = x / d, set = new Set([q]); [q + 1, x, q + 2, q - 1, d].forEach(c => { if (set.size < 3 && c > 0) set.add(c); }); return [...set].sort((a, b) => a - b); };
+  const kamWhy = (x, d) => c => `${ar(d)} × ${ar(c)} = ${ar(d * c)}، وليس ${ar(x)}. فكّر: ${ar(d)} × كم = ${ar(x)}؟`;
+  /* «كم d في a؟» then «كم d في b؟», striking each number as it is answered */
+  function kam(a, b, d, intro) {
+    busy = true; pairNo++; const pn = pairNo;
+    cells.forEach(c => c.v.classList.remove("pulse"));
+    a.v.classList.add("sel"); b.v.classList.add("sel");
+    ask(`${intro || ""}كم ${ar(d)} في الـ${ar(a.val)}؟`, kamOpts(a.val, d), c => c === a.val / d, kamWhy(a.val, d), () => {
+      a.v.classList.remove("sel"); strike(a.v, a.val / d, pn); a.val /= d; a.struck = true;
+      later(450, () => ask(`وكم ${ar(d)} في الـ${ar(b.val)}؟`, kamOpts(b.val, d), c => c === b.val / d, kamWhy(b.val, d), () => {
+        b.v.classList.remove("sel"); strike(b.v, b.val / d, pn); b.val /= d; b.struck = true;
+        later(750, () => { busy = false; sel = null; setTap(true); o.onStrike && o.onStrike(a, b, d); if (o.mode === "guided") nextGuided(); else renderWands(); });
+      }));
+    });
+  }
+  function nextGuided() {
+    if (k >= o.pairs.length) { setTap(false); o.done = true; renderWands(); o.onDone(); return; }
+    const [i, j] = o.pairs[k];
+    cells[i].v.classList.add("pulse"); cells[j].v.classList.add("pulse");
+    say(`انظر إلى ${ar(cells[i].val)} في الأعلى و${ar(cells[j].val)} في الأسفل. اضغط العصا السحرية لنختصرهما.`);
+    renderWands();
+  }
+  function pick(c) {
+    if (busy) { if (o.ask.querySelector(".opts")) { say(`أجب عن السؤال تحت المسألة أولًا.`, "tip"); view(o.ask); } return; }
+    if (c.struck) { say(`اختصرنا العدد ${ar(c.val)} من قبل. اختر عددًا آخر.`, "tip"); return; }
+    sfx.tap();
+    if (!sel) { sel = c; c.v.classList.add("sel"); return; }
+    if (sel === c) { clearSel(); return; }
+    const a = sel.top ? sel : c, b = sel.top ? c : sel;
+    c.v.classList.add("sel");
+    if (sel.top === c.top) { clearSel(); o.onErr(`اخترت ${c.top ? "عددين من الأعلى" : "عددين من الأسفل"}. نختصر عددًا من الأعلى مع عدد من الأسفل.`); return; }
+    if (o.mode === "guided") {
+      const [i, j] = o.pairs[k];
+      if (![cells[i], cells[j]].includes(a) || ![cells[i], cells[j]].includes(b)) { clearSel(); o.onErr(`اختر العددين اللذين يلمعان باللون الأصفر.`); return; }
+    }
+    if (gcd(a.val, b.val) === 1) clearSel();
+    go(a, b, null);
+  }
+  cells.forEach(c => {
+    const hit = c.v.parentElement; hit.classList.add("hit");
+    hit.addEventListener("click", () => pick(c));
+    c.v.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(c); } });
+  });
+  setTap(true);
+  if (o.mode === "guided") nextGuided(); else renderWands();
+  return {
+    finish() {
+      if (busy) return false;
+      const r = remaining();
+      if (r) { clearSel(); o.onErr(`ما زال في الأعلى عدد وفي الأسفل عدد نراهما في جدول واحد. ابحث جيدًا، ثم اختصرهما.`); return false; }
+      setTap(false); o.ask.innerHTML = ""; o.done = true; renderWands(); return true;
+    },
+    remaining, get count() { return pairNo; }
+  };
+}
+
+/* ================= station 2: cancellation examples ================= */
+const S2 = ["المثال الأول", "المثال الثاني"];
+const CX = [
+  { A: { n: 4, d: 9 }, B: { n: 2, d: 3 }, pairs: [[0, 3], [2, 1]], story: `أوجد ناتج القسمة، وراقب كيف يجعل الاختصار الأعداد صغيرة.` },
+  { A: { n: 6, w: true }, B: { n: 3, d: 4 }, pairs: [[0, 3]], story: `شريط زينة لحفلة البيتزا طوله <b>٦ أمتار</b>، يقصّه قسّوم قطعًا طول كل منها <b>${f(3, 4)} متر</b>. كم قطعة يحصل عليها؟`, unit: n => piecesWord(n) }
+];
+function station2() {
+  showOnly("st2");
+  const body = $("#st2body"); body.innerHTML = "";
+  stepper($("#step2"), S2, 0);
+  const intro = panel(body, "؟", "ما هو الاختصار؟");
+  intro.insertAdjacentHTML("beforeend", `<p class="story">بعد أن نقلب ونحوّل القسمة إلى ضرب، ننظر إلى <b>البسط والمقام</b>. إذا قبل عددٌ من الأعلى وعددٌ من الأسفل القسمة على العدد نفسه، <b>نشطبهما</b> ونكتب مكان كل منهما ناتج القسمة. فتصغر الأعداد، ويسهل الضرب.</p>`);
+  say(`الاختصار يوفّر علينا الضرب في أعداد كبيرة يا ${nm()}. هيا نجرّبه!`);
+  example(0);
+  function example(i) {
+    const X = CX[i];
+    stepper($("#step2"), S2, i);
+    const p = panel(body, i + 1, S2[i]);
+    p.insertAdjacentHTML("beforeend", `<p class="story">${X.story}</p>${eqRow(X.A, X.B)}<div class="center"><button type="button" class="btn primary sm rbtn">ثبّت، اضرب، اقلب</button></div><div class="askw"></div>`);
+    const row = $(".eq", p), ask = $(".askw", p);
+    later(300, () => view(p));
+    say(`أولًا نطبّق القاعدة. اضغط «ثبّت، اضرب، اقلب».`);
+    later(700, () => pointAt($(".rbtn", p)));
+    $(".rbtn", p).onclick = e => {
+      e.currentTarget.parentElement.remove();
+      const ta = $(".ta", row), tb = $(".tb", row);
+      (cb => cb())(() => {
+        pinDrop(ta);
+        later(500, () => {
+          opSwap($(".op", row));
+          later(500, () => revealWholes(row, () => flip($(".fr", tb), () => {
+            say(`صارت المسألة ${Tf(X.A)} × ${fS(X.B.d, X.B.n)}. الآن نبحث عن عددين نختصرهما.`, "ok");
+            later(600, () => {
+              const cells = cellsOf(row);
+              const orig = product(cells);
+              cancelEngine(row, cells, {
+                mode: "guided", pairs: X.pairs, ask,
+                onErr: m => { oops(); say(m, "bad"); },
+                onStrike: (a, b) => { good(); say(`شطبنا ${a.v.querySelector(".num").textContent} وكتبنا ${ar(a.val)}، وشطبنا ${b.v.querySelector(".num").textContent} وكتبنا ${ar(b.val)}. الأعداد صارت أصغر!`, "ok"); },
+                onDone: () => later(700, () => multiply(cells, orig))
+              });
+            });
+          })));
+        });
+      });
+    };
+    function multiply(cells, orig) {
+      ask.innerHTML = `<div class="center"><button type="button" class="btn primary sm">اضرب الآن ${IC.times}</button></div>`;
+      say(`انتهى الاختصار! اضغط «اضرب الآن».`);
+      later(100, () => view(ask));
+      $("button", ask).onclick = () => {
+        ask.innerHTML = "";
+        const [p2, q2] = product(cells);
+        $(".rest", row).innerHTML = resultMarkup(p2, q2);
+        if (G && !RM) gsap.from($$(".rest > *", row), { x: -16, autoAlpha: 0, stagger: .12, duration: .45 });
+        sparkle($(".rest", row)); good();
+        const g = gcd(orig[0], orig[1]);
+        ask.innerHTML = `<p class="calc">${X.A.w ? `بعد الاختصار نضرب: ${ar(cells[0].val)} × ${ar(cells[2].val)} = ${ar(p2)}` : `بعد الاختصار: البسط ${ar(cells[0].val)} × ${ar(cells[2].val)} = ${ar(p2)}، والمقام ${ar(cells[1].val)} × ${ar(cells[3].val)} = ${ar(q2)}`}.<br>بدون اختصار كنا سنحسب ${f(orig[0], orig[1])} ثم نبسّطه بالقسمة على ${ar(g)}. الاختصار أسهل!</p>${X.unit ? `<p class="story" style="text-align:center">يحصل قسّوم على <b>${X.unit(p2)}</b>.</p>` : ""}`;
+        say(`${praise()} الناتج ${q2 === 1 ? ar(p2) : f(p2, q2)}${X.unit ? ` أي ${X.unit(p2)}` : ""}.`, "ok");
+        if (i + 1 < CX.length) nextBtn(body, "المثال الثاني", () => example(i + 1));
+        else {
+          done[2] = true; save(); stepper($("#step2"), S2, 2);
+          later(600, () => { say(`أصبحت ساحر اختصار يا ${nm()}! حان وقت ورقة العمل.`, "ok"); nextBtn(body, "إلى ورقة العمل", station3); });
+        }
+      };
+    }
+  }
+}
+
+/* ================= station 3: worksheet (10 marks) ================= */
+const QUICK = [
+  { q: `صح أم خطأ: لقسمة كسرين نضرب الكسر الأول في مقلوب الكسر الثاني.`, opts: ["صح", "خطأ"], a: 0, txt: true,
+    hint: `تذكّر كلمات قسّوم: ثبّت، اضرب، اقلب.`,
+    why: `صح. نثبّت الأول، ونحوّل القسمة إلى ضرب، ونقلب الثاني.` },
+  { q: `مقلوب الكسر ${f(3, 7)} هو:`, opts: [[7, 3], [3, 7], [1, 3], [4, 7]], a: 0,
+    hint: `في المقلوب يتبادل البسط والمقام مكانيهما.`,
+    why: `مقلوب ${f(3, 7)} هو ${f(7, 3)}: البسط صار مقامًا، والمقام صار بسطًا.` },
+  { q: `صح أم خطأ: ${f(2, 5)} ÷ ${ar(3)} = ${f(2, 5)} × ${ar(3)}`, opts: ["صح", "خطأ"], a: 1, txt: true,
+    hint: `${HIDDEN1(3)}. فما مقلوبه؟`,
+    why: `خطأ. العدد ${ar(3)} = ${fS(3, 1)} (الواحد مخفي)، ومقلوبه ${f(1, 3)}، فالصحيح ${f(2, 5)} × ${f(1, 3)}.` },
+  { q: `في المسألة ${f(3, 4)} ÷ ${f(2, 5)}، أيّ كسر نقلبه؟`, opts: [`الأول ${f(3, 4)}`, `الثاني ${f(2, 5)}`, "الاثنان معًا"], a: 1, txt: true, html: true,
+    hint: `الكسر الأول نثبّته، فأيهما يبقى للقلب؟`,
+    why: `نقلب الكسر الثاني (المقسوم عليه) فقط، ونثبّت الأول.` },
+  { q: `صح أم خطأ: مقلوب العدد ${ar(4)} هو ${fS(4, 1)}`, opts: ["صح", "خطأ"], a: 1, txt: true,
+    hint: `العدد ${ar(4)} كسرٌ مقامه ${ar(1)} مخفي: ${fS(4, 1)}. ماذا يحدث له عند القلب؟`,
+    why: `خطأ. العدد ${ar(4)} = ${fS(4, 1)}، وعند القلب يصير ${fS(1, 4)}.` }
+];
+const PROB = [
+  { A: { n: 3, w: true }, B: { n: 1, d: 4 }, story: `عند قسّوم ٣ بيتزات، يقطّعها قطعًا، كل قطعة ${f(1, 4)} بيتزا. كم قطعة يحصل عليها؟`, unit: piecesWord },
+  { A: { n: 6, d: 7 }, B: { n: 3, w: true }, story: `أوجد الناتج في أبسط صورة:` },
+  { A: { n: 2, d: 3 }, B: { n: 5, d: 7 }, story: `أوجد الناتج في أبسط صورة:` },
+  { A: { n: 5, d: 6 }, B: { n: 10, d: 9 }, story: `أوجد الناتج في أبسط صورة:` },
+  { A: { n: 8, w: true }, B: { n: 2, d: 3 }, story: `شريط طوله ٨ أمتار، يُقصّ قطعًا طول كل منها ${f(2, 3)} متر. كم قطعة نحصل عليها؟`, unit: piecesWord }
+];
+const SOLVE = ["ثبّت", "اضرب", "اقلب", "اختصر", "احسب"];
+function submittedView(L) {
+  showOnly("st3");
+  W = { i: 10, res: L.res.map(pts => ({ pts })), sent: true, hints: 0, hinted: {} };
+  $("#track").innerHTML = Array.from({ length: 10 }, () => "<i></i>").join("");
+  track();
+  const got = L.res.reduce((a, b) => a + b, 0);
+  $("#ws").innerHTML = `<section class="cert" aria-live="polite">
+    <p class="who">سلّمت ورقة العمل من هذا الجهاز</p>
+    <div class="student">${esc(L.name)}</div>
+    <div class="score"><span class="got">${fmt(got)}</span><span class="of">من ١٠</span></div>
+    <div class="chips">${L.res.map((pts, i) => `<span class="${pts === 1 ? "ok" : pts > 0 ? "half" : "bad"}">س${ar(i + 1)}<b>${fmt(pts)}</b></span>`).join("")}</div>
+    <p class="msg">تُسلَّم ورقة العمل مرة واحدة. ويمكنك مراجعة الحكاية والأمثلة متى شئت.</p>
+    <div class="acts"><button class="btn primary" type="button" data-go="1">حكاية البيتزا والقاعدة</button><button class="btn" type="button" data-go="2">سحر الاختصار</button></div>
+  </section>`;
+  $$("#ws [data-go]").forEach(b => b.onclick = () => { sfx.tap(); go(+b.dataset.go); });
+  say(`لقد سلّمت ورقة العمل يا ${nm()}، ودرجتك ${fmt(got)} من ١٠. راجع الأمثلة متى شئت.`);
+}
+function station3() {
+  const L = lockGet();
+  if (L) { submittedView(L); return; }
+  showOnly("st3");
+  W = { i: 0, res: [], sent: false, hints: HINTS_MAX, hinted: {} };
+  $("#track").innerHTML = Array.from({ length: 10 }, () => "<i></i>").join("");
+  save();
+  renderQ();
+}
+function track() {
+  $$("#track i").forEach((t, i) => { const r = W.res[i]; t.className = r ? (r.pts === 1 ? "ok" : r.pts > 0 ? "half" : "bad") : i === W.i ? "cur" : ""; });
+  $("#wsLbl").innerHTML = W.i < 10 ? `السؤال <b>${ar(W.i + 1)}</b> من <b>١٠</b>` : `انتهت الورقة`;
+}
+function qCard(title, sub) {
+  const ws = $("#ws"); ws.innerHTML = "";
+  if (W.i === 0) ws.insertAdjacentHTML("beforeend", `<div class="sec"><h3>الجزء الأول: أسئلة سريعة</h3><small>بلا حل، اختر الإجابة</small></div>`);
+  if (W.i === 5) ws.insertAdjacentHTML("beforeend", `<div class="sec"><h3>الجزء الثاني: مسائل</h3><small>حلّها خطوة خطوة</small></div>`);
+  const card = el("div", "panel", `<div class="qh"><span class="qn">${ar(W.i + 1)}</span><p class="qt">${title}${sub ? `<small>${sub}</small>` : ""}</p><span class="marks">درجة واحدة</span></div>`);
+  ws.appendChild(card);
+  if (G && !RM) gsap.from(card, { y: 24, autoAlpha: 0, duration: .5 });
+  track();
+  return card;
+}
+function finishQ(card, pts, solHtml, kind) {
+  W.res[W.i] = { pts };
+  save();
+  card.classList.add(pts === 1 ? "right" : pts > 0 ? "half" : "wrong");
+  $(".marks", card).textContent = pts === 1 ? "درجة واحدة" : pts > 0 ? "نصف درجة" : "صفر";
+  const s = el("div", "sol " + kind, solHtml); card.appendChild(s);
+  track();
+  const nx = el("div", "qfoot");
+  const b = el("button", "btn primary", W.i < 9 ? `السؤال التالي ${IC.next}` : `أرني النتيجة ${IC.next}`); b.type = "button";
+  b.onclick = () => { sfx.tap(); W.i++; if (W.i < 10) renderQ(); else certificate(); };
+  nx.appendChild(el("span")); nx.appendChild(b); card.appendChild(nx);
+  later(150, () => view(nx));
+}
+/* the helper may help 3 times in the whole worksheet; seeing the same hint again is free; hints never cost marks */
+const HINTS_MAX = 3;
+function hintLabel() { return W.hints > 0 ? `${IC.bulb} ساعدني يا قسّوم <b class="hleft">${ar(W.hints)}</b>` : `${IC.bulb} انتهت مساعدات قسّوم`; }
+function hintBtn(card, getHint, keyFn) {
+  const f2 = el("div", "qfoot");
+  const b = el("button", "tipbtn", hintLabel()); b.type = "button";
+  b.setAttribute("aria-label", W.hints > 0 ? `ساعدني يا قسّوم، بقي ${ar(W.hints)}` : "انتهت المساعدات");
+  b.disabled = W.hints <= 0 && !W.hinted[keyFn()];
+  b.onclick = () => {
+    const key = keyFn();
+    if (!W.hinted[key]) {
+      if (W.hints <= 0) { say(`انتهت مساعداتي الثلاث في ورقة العمل يا ${nm()}. فكّر، وأنت تستطيع!`, "tip"); return; }
+      W.hints--; W.hinted[key] = 1; save();
+    }
+    sfx.tap(); getHint();
+    b.innerHTML = hintLabel();
+    b.setAttribute("aria-label", W.hints > 0 ? `ساعدني يا قسّوم، بقي ${ar(W.hints)}` : "انتهت المساعدات");
+    if (G && !RM) gsap.fromTo(b.querySelector(".hleft") || b, { scale: 1.4 }, { scale: 1, duration: .4, ease: "back.out(3)" });
+  };
+  f2.appendChild(b); card.appendChild(f2);
+  return f2;
+}
+function renderQ() {
+  scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" });
+  if (W.i < 5) quickQ(QUICK[W.i]); else probQ(PROB[W.i - 5]);
+}
+function quickQ(Q) {
+  const card = qCard(Q.q);
+  const o = el("div", "opts"); card.appendChild(o);
+  const hb = hintBtn(card, () => say(Q.hint, "tip"), () => "q" + W.i);
+  Q.opts.forEach((op, j) => {
+    const b = el("button", "opt" + (Q.txt ? " txt" : ""), Array.isArray(op) ? F(op[0], op[1]) : Q.html ? op : esc(op)); b.type = "button";
+    b.onclick = () => {
+      $$(".opt", o).forEach(x => x.disabled = true); hb.remove();
+      if (j === Q.a) { b.classList.add("ok"); good(); say(`${praise()} ${Q.why}`, "ok"); finishQ(card, 1, Q.why, "ok"); }
+      else { b.classList.add("bad"); o.children[Q.a].classList.add("ok"); oops(); say(`ليست هذه يا ${nm()}. ${Q.why}`, "bad"); finishQ(card, 0, Q.why, "bad"); }
+    };
+    o.appendChild(b);
+  });
+  say(W.i === 0 ? `ورقة العمل يا ${nm()}! أستطيع مساعدتك ${ar(3)} مرات فقط بتلميح، فاضغط «ساعدني يا قسّوم» حين تحتاجني.` : `السؤال ${ar(W.i + 1)}. اقرأه جيدًا.`);
+}
+function probQ(P) {
+  const A = P.A, B = P.B, Bn = B.w ? 1 : B.d, Bd = B.n; /* reciprocal of B: Bn/Bd */
+  const card = qCard(P.story);
+  card.insertAdjacentHTML("beforeend", `<div class="stepper"></div>${eqRow(A, B)}<div class="work"></div>`);
+  const st = $(".stepper", card), row = $(".eq", card), work = $(".work", card);
+  let step = 0, errs = 0, hints = [0, 0, 0, 0, 0], eng = null, cells = null;
+  const setStep = s => { step = s; stepper(st, SOLVE, s); };
+  setStep(0);
+  const err = m => { errs++; oops(); say(m, "bad"); };
+  const fin = (id1, id2) => `<span class="fin"><input id="${id1}" inputmode="none" maxlength="3" aria-label="البسط" autocomplete="off"><span class="bar"></span><input id="${id2}" inputmode="none" maxlength="3" aria-label="المقام" autocomplete="off"></span>`;
+  const readFin = (a, b) => [parseInt(toLatin(a.value), 10), parseInt(toLatin(b.value), 10)];
+  const HINTS = [
+    () => [`ثبّت: ${A.w ? "العدد" : "الكسر"} الأول يبقى كما هو. اضغط «ثبّت».`],
+    () => [`اضرب: نحوّل ÷ إلى ×. اضغط «اضرب».`],
+    () => [`اقلب الثاني: البسط يصير مقامًا، والمقام يصير بسطًا.${B.w ? ` ${HIDDEN1(B.n)}.` : ""}`, `مقلوب ${Tf(B)} هو ${fS(Bn, Bd)}.`],
+    () => { const r = eng && eng.remaining(); return [`ابحث عن عدد في الأعلى وعدد في الأسفل نراهما في جدول واحد، مثل جدول الـ٢ أو الـ٣ أو الـ٥. وإن لم تجد فاضغط «لا يوجد ما أختصره».`, r ? `انظر إلى ${ar(r[0].val)} و${ar(r[1].val)}: نراهما في جدول الـ${ar(gcd(r[0].val, r[1].val))}.` : `انظر جيدًا: لا يوجد عدد في الأعلى وعدد في الأسفل نراهما في جدول واحد.`]; },
+    () => [`اضرب البسط في البسط، والمقام في المقام.`, cells ? `البسط: ${ar(cells[0].val)} × ${ar(cells[2].val)}، والمقام: ${ar(cells[1].val)} × ${ar(cells[3].val)}.` : ""]
+  ];
+  hintBtn(card, () => say(HINTS[step]()[0], "tip"), () => "q" + W.i + "s" + step);
+  /* steps 1-3: ثبّت، اضرب، اقلب */
+  say(`ابدأ بالخطوات الثلاث: ثبّت، اضرب، اقلب.`);
+  work.innerHTML = `<div class="verbs">
+    <button type="button" class="verb next" data-k="0">${IC.pin}ثبّت</button>
+    <button type="button" class="verb" data-k="1">${IC.times}اضرب</button>
+    <button type="button" class="verb" data-k="2">${IC.flip}اقلب</button></div><div class="flipw"></div>`;
+  const verbs = $$(".verb", work), NAMES = ["ثبّت", "اضرب", "اقلب"];
+  if (W.i === 5) later(500, () => { if (step === 0) pointAt(verbs[0]); });
+  verbs.forEach(bt => bt.onclick = () => {
+    const i = +bt.dataset.k;
+    if (i < step || step > 2) return;
+    if (i !== step) { shake(); sfx.bad(); say(`الترتيب: «${NAMES[step]}» أولًا. ثبّت، اضرب، اقلب.`, "tip"); return; }
+    bt.classList.remove("next"); bt.classList.add("done"); bt.disabled = true;
+    if (verbs[i + 1]) { verbs[i + 1].classList.add("next"); if (W.i === 5) later(500, () => { if (!verbs[i + 1].disabled && step === i + 1) pointAt(verbs[i + 1]); }); }
+    if (i === 0) { pinDrop($(".ta", row)); say(`ثبّت: ${Tf(A)} يبقى كما هو.`); setStep(1); }
+    else if (i === 1) { opSwap($(".op", row)); say(`اضرب: صارت الإشارة ×.`); setStep(2); }
+    else askRecip();
+  });
+  function askRecip() {
+    const fw = $(".flipw", work);
+    fw.innerHTML = `<p class="lead">اكتب مقلوب ${Tf(B)}:</p><div class="irow">${fin("rn" + W.i, "rd" + W.i)}<button type="button" class="btn primary sm chk">تحقّق</button></div>`;
+    say(B.w ? `${HIDDEN1(B.n)}. اكتب مقلوبه.` : `اكتب مقلوب ${Tf(B)}: البسط يصير مقامًا، والمقام يصير بسطًا.`);
+    const rn = $("#rn" + W.i, fw), rd = $("#rd" + W.i, fw);
+    numPad(fw, [rn, rd], () => $(".chk", fw).click());
+    later(150, () => view(fw));
+    $(".chk", fw).onclick = () => {
+      const [x, y] = readFin(rn, rd);
+      if (isNaN(x) || isNaN(y)) { say(`اكتب البسط والمقام معًا.`, "tip"); shake(); return; }
+      if (x === Bn && y === Bd) {
+        good(); work.innerHTML = "";
+        revealWholes(row, () => flip($(".fr", $(".tb", row)), () => { say(`${praise()} الآن اختصر قبل أن تضرب، إن استطعت.`, "ok"); step2(); }));
+        return;
+      }
+      [rn, rd].forEach(i => { i.classList.add("bad"); setTimeout(() => i.classList.remove("bad"), 900); });
+      if (x === B.n && y === (B.w ? 1 : B.d)) err(`هذا هو ${Tf(B)} نفسه، لم تقلبه. اجعل البسط مقامًا والمقام بسطًا.`);
+      else if (!A.w && x === A.d && y === A.n) err(`هذا مقلوب الكسر الأول! الأول نثبّته، ونقلب الثاني ${Tf(B)}.`);
+      else err(`ليس هذا مقلوب ${Tf(B)}. في المقلوب يتبادل البسط والمقام مكانيهما.`);
+    };
+  }
+  /* step 2: cancel */
+  function step2() {
+    setStep(3);
+    cells = cellsOf(row);
+    work.innerHTML = `<p class="lead">اختصر قبل أن تضرب. وإذا لم تجد عددين نراهما في جدول واحد، فاضغط «لا يوجد ما أختصره».</p><div class="askw"></div><button type="button" class="btn sm nomore">لا يوجد ما أختصره</button>`;
+    const ask = $(".askw", work);
+    eng = cancelEngine(row, cells, {
+      mode: "free", ask,
+      onErr: m => err(m),
+      onStrike: (a, b, g) => { good(); say(`${praise()} شطبت وكتبت ${ar(a.val)} و${ar(b.val)}. هل يوجد اختصار آخر؟`, "ok"); $(".nomore", work).textContent = "انتهيت من الاختصار"; }
+    });
+    later(200, () => view(row));
+    $(".nomore", work).onclick = () => { if (eng.finish()) { sfx.tap(); step3(); } };
+  }
+  /* step 3: multiply */
+  function step3() {
+    setStep(4);
+    const [p, q] = product(cells);
+    work.innerHTML = `<p class="lead">اضرب البسط في البسط، والمقام في المقام:</p><div class="irow">${fin("pn" + W.i, "pd" + W.i)}<button type="button" class="btn primary sm chk">تحقّق</button></div>`;
+    say(eng.count ? `الآن اضرب الأعداد الجديدة بعد الاختصار.` : `الآن اضرب.`);
+    const pn = $("#pn" + W.i, work), pd = $("#pd" + W.i, work);
+    numPad(work, [pn, pd], () => $(".chk", work).click());
+    later(150, () => view(work));
+    $(".chk", work).onclick = () => {
+      let [x, y] = readFin(pn, pd);
+      if (!isNaN(x) && isNaN(y) && q === 1) y = 1;
+      if (isNaN(x) || isNaN(y)) { say(`اكتب البسط والمقام معًا.`, "tip"); shake(); return; }
+      if (x === p && y === q) {
+        work.innerHTML = ""; good();
+        $(".rest", row).innerHTML = resultMarkup(p, q);
+        if (G && !RM) gsap.from($$(".rest > *", row), { x: -16, autoAlpha: 0, stagger: .12, duration: .45 });
+        sparkle($(".rest", row));
+        const val = q === 1 ? ar(p) : f(p, q);
+        const pts = errs === 0 ? 1 : errs <= 2 ? .5 : 0;
+        const line = `${Tf(A)} ÷ ${B.w ? fS(B.n, 1) : Tf(B)} = ${Tf(A)} × ${fS(Bn, Bd)} = <b>${val}</b>${P.unit ? `، أي <b>${P.unit(p)}</b>` : ""}.${eng.count ? ` استعملت الاختصار ${eng.count === 1 ? "مرة واحدة" : "مرتين"}.` : ""}`;
+        const head = pts === 1 ? `${praise()} حل متقن بلا أخطاء.` : pts > 0 ? `أحسنت، وصلت إلى الحل بعد ${errs === 1 ? "محاولة خاطئة واحدة" : "محاولتين خاطئتين"}.` : `وصلت إلى الحل، لكن بعد محاولات كثيرة. راجع الخطوات.`;
+        say(`${head} الناتج ${val}.`, pts > 0 ? "ok" : "tip");
+        finishQ(card, pts, `${head}<br>${line}`, pts === 1 ? "ok" : "tip");
+        return;
+      }
+      [pn, pd].forEach(i => { i.classList.add("bad"); setTimeout(() => i.classList.remove("bad"), 900); });
+      const o = [A.n * Bn, (A.w ? 1 : A.d) * Bd];
+      if (eng.count && x === o[0] && y === o[1]) err(`هذا ضرب الأعداد قبل الاختصار. استعمل الأعداد الجديدة التي كتبتها بعد الشطب.`);
+      else if (x === cells[0].val * cells[3].val || y === cells[1].val * cells[2].val) err(`انتبه: نضرب البسط في البسط (الأعلى × الأعلى)، والمقام في المقام (الأسفل × الأسفل).`);
+      else if (x === p) err(`البسط صحيح. راجع المقام: ${ar(cells[1].val)} × ${ar(cells[3].val)}.`);
+      else if (y === q) err(`المقام صحيح. راجع البسط: ${ar(cells[0].val)} × ${ar(cells[2].val)}.`);
+      else err(`راجع جدول الضرب: البسط ${ar(cells[0].val)} × ${ar(cells[2].val)}، والمقام ${ar(cells[1].val)} × ${ar(cells[3].val)}.`);
+    };
+  }
+}
+
+/* ---------- إرسال النتائج إلى جدول أ. ريم ---------- */
+const RESULTS_URL='https://script.google.com/macros/s/AKfycbwIf73Anels_eRdBxNrn2VBsQ8VsSAadfW29H1EbreUQEgzvwQmMv1V4ybQhjs11hs9Sw/exec'; // فارغ = لا يُرسل شيء
+const GAME_TITLE='قسمة الكسور العادية';
+const RQ_KEY='reemResults:'+location.pathname;
+function rqLoad(){try{return JSON.parse(localStorage.getItem(RQ_KEY))||[]}catch(e){return []}}
+function rqSave(q){try{localStorage.setItem(RQ_KEY,JSON.stringify(q.slice(-30)))}catch(e){}}
+let rqBusy=false;
+async function flushResults(){
+  if(!RESULTS_URL||rqBusy||navigator.onLine===false)return;
+  rqBusy=true;
+  try{
+    let q=rqLoad();
+    while(q.length){
+      const item=q[0];
+      try{await fetch(RESULTS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(item)})}
+      catch(e){break}
+      q=rqLoad().filter(x=>x.id!==item.id);rqSave(q);
+    }
+  }finally{rqBusy=false}
+}
+/* one row per finished worksheet; each of the 10 questions is a round:
+   full mark = 3 stars, half mark = 2 stars, zero = 0 stars */
+function sendResults(windowTitle){
+  if(!RESULTS_URL||W.sent)return;
+  W.sent=true;
+  const q=rqLoad();
+  q.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),at:new Date().toISOString(),
+    name:student.trim().slice(0,40),game:GAME_TITLE,window:windowTitle,rounds:W.res.map(r=>r.pts===1?3:r.pts>0?2:0)});
+  rqSave(q);flushResults();
+}
+window.addEventListener('online',flushResults);
+flushResults();
+
+/* number pad with Hindi digits: the phone keyboard stays closed (inputmode none) */
+function numPad(host, boxes, onEnter) {
+  let act = boxes[0];
+  const setAct = b => { act = b; boxes.forEach(x => x.classList.toggle("act", x === b)); };
+  boxes.forEach(b => {
+    b.addEventListener("focus", () => setAct(b));
+    b.addEventListener("click", () => setAct(b));
+    b.addEventListener("input", () => { b.value = ar(toLatin(b.value).replace(/\D/g, "")).slice(0, 3); });
+    b.addEventListener("keydown", e => { if (e.key === "Enter") onEnter(); });
+  });
+  const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "del", "0", "swap"];
+  const pad = el("div", "pad");
+  pad.innerHTML = keys.map(k => k === "del" ? `<button type="button" class="k-sm" data-k="del" aria-label="امسح">امسح</button>` : k === "swap" ? `<button type="button" class="k-sm" data-k="swap" aria-label="الخانة الأخرى">الخانة الأخرى</button>` : `<button type="button" data-k="${k}">${ar(k)}</button>`).join("");
+  pad.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const k = b.dataset.k; sfx.tap();
+    if (k === "del") act.value = act.value.slice(0, -1);
+    else if (k === "swap") setAct(boxes[(boxes.indexOf(act) + 1) % boxes.length]);
+    else if (act.value.length < 3) act.value += ar(k);
+    act.classList.remove("bad");
+  });
+  host.appendChild(pad);
+  setAct(boxes[0]);
+  return pad;
+}
+
+/* ================= certificate ================= */
+function certificate() {
+  const got = W.res.reduce((s, r) => s + r.pts, 0), pct = got / 10;
+  const nStars = pct >= .9 ? 3 : pct >= .6 ? 2 : 1;
+  done[3] = true; track();
+  lockSet({ name: student, res: W.res.map(r => r.pts), at: Date.now() });
+  sendResults("ورقة العمل");
+  clearSave();
+  const msg = pct === 1 ? `عمل رائع يا ${nm()}! الدرجة كاملة.` : pct >= .75 ? `إجابة ممتازة يا ${nm()}! أنت قريب جدًا من الدرجة الكاملة.` : pct >= .5 ? `أحسنت المحاولة يا ${nm()}. راجع الحكاية والأمثلة لتتقن القاعدة.` : `لا بأس يا ${nm()}، عُد إلى حكاية البيتزا والأمثلة لتتقن القاعدة.`;
+  const ws = $("#ws");
+  ws.innerHTML = `<section class="cert" aria-live="polite">
+    <p class="who">شهادة إتمام ورقة العمل: قسمة الكسور العادية</p>
+    <div class="student">${nm()}</div>
+    <div class="score"><span class="got" id="scoreGot">${fmt(got)}</span><span class="of">من ١٠</span></div>
+    <div class="stars">${[0, 1, 2].map(i => `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="${i < nStars ? "on" : "off"}" stroke-width="1.4" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>`).join("")}</div>
+    <p class="msg">${msg}</p>
+    <div class="chips">${W.res.map((r, i) => `<span class="${r.pts === 1 ? "ok" : r.pts > 0 ? "half" : "bad"}">س${ar(i + 1)}<b>${fmt(r.pts)}</b></span>`).join("")}</div>
+    <p class="note">سُلّمت ورقة العمل، ولا تُعاد من هذا الجهاز.</p>
+    <div class="acts"><button class="btn primary" type="button" id="otherBtn">نافذة أخرى</button></div>
+  </section>`;
+  $(".stars", ws).setAttribute("aria-label", `${ar(nStars)} من ٣ نجوم`);
+  scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" });
+  if (G && !RM) {
+    const tl = gsap.timeline({ delay: .2 });
+    tl.from(".cert", { y: 30, autoAlpha: 0, duration: .6 })
+      .from(".cert .student", { y: 14, autoAlpha: 0 }, "-=.25")
+      .from(".cert .score", { scale: .6, autoAlpha: 0, ease: "back.out(2)" }, "-=.1")
+      .from(".cert .stars svg", { scale: 0, rotation: -40, stagger: .12, duration: .45, ease: "back.out(2.4)", transformOrigin: "50% 50%" }, "-=.3")
+      .from(".cert .msg", { y: 10, autoAlpha: 0 }, "-=.2")
+      .from(".cert .chips span", { y: 12, autoAlpha: 0, stagger: .04, duration: .35 }, "-=.25");
+    if (pct >= .9) tl.add(() => { sparkle($("#scoreGot"), 26); }, 1.2);
+  }
+  if (pct >= .75) { sfx.win(); hop(); say(msg, "ok"); } else { sfx.bad(); shake(); say(msg, "tip"); }
+  $("#otherBtn").onclick = () => { sfx.tap(); openMenu(); };
+}
+
+/* ================= welcome ================= */
+function setName(name) {
+  student = name;
+  $("#nameTxt").textContent = name; $("#nameAv").textContent = name.trim()[0]; $("#namePill").hidden = false; $("#menuBtn").hidden = false;
+}
+function closeWelcome(then) {
+  const fin = () => { $("#welcome").hidden = true; then(); };
+  if (G && !RM) gsap.to("#welcomeWrap", { y: -30, autoAlpha: 0, duration: .35, ease: "power2.in", onComplete: () => gsap.to("#welcome", { autoAlpha: 0, duration: .25, onComplete: fin }) });
+  else fin();
+  sfx.ok();
+}
+function start(name) { setName(name); closeWelcome(openMenu); }
+$("#nameForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("#nameIn").value.trim();
+  if (!v) { $("#nameErr").textContent = "اكتب اسمك أولًا."; $("#nameIn").setAttribute("aria-invalid", "true"); $("#nameIn").focus(); return; }
+  start(v);
+});
+$("#nameIn").addEventListener("input", () => { $("#nameErr").textContent = ""; $("#nameIn").removeAttribute("aria-invalid"); });
+
+const saved = loadSave();
+const PLACE = { menu: "قائمة النوافذ", st1: "«حكاية البيتزا والقاعدة»", st2: "«سحر الاختصار»", st3: "ورقة العمل" };
+if (saved) {
+  $("#nameForm").hidden = true; $("#resumeBox").hidden = false;
+  $("#rTitle").textContent = `مرحبًا مجددًا يا ${saved.name}!`;
+  const n = saved.ws && Array.isArray(saved.ws.res) ? saved.ws.res.filter(Boolean).length : 0;
+  $("#resumeTxt").textContent = saved.screen === "st3" ? (n ? `حفظتُ لك ورقة العمل: أجبت عن ${ar(n)} من ١٠ أسئلة.` : `توقفت عند بداية ورقة العمل.`) : `توقفت عند ${PLACE[saved.screen] || PLACE.menu}.`;
+  $("#resumeBtn").onclick = () => {
+    setName(saved.name.slice(0, 24));
+    Object.assign(done, saved.done || {});
+    closeWelcome(() => {
+      if (saved.screen === "st3" && lockGet()) station3();
+      else if (saved.screen === "st3") {
+        const res = (saved.ws && Array.isArray(saved.ws.res) ? saved.ws.res : []).filter(r => r && typeof r.pts === "number").slice(0, 10);
+        showOnly("st3");
+        const hs = saved.ws && Number.isInteger(saved.ws.hints) ? Math.max(0, Math.min(HINTS_MAX, saved.ws.hints)) : HINTS_MAX;
+        W = { i: res.length, res, sent: false, hints: hs, hinted: (saved.ws && saved.ws.hinted && typeof saved.ws.hinted === "object") ? saved.ws.hinted : {} };
+        $("#track").innerHTML = Array.from({ length: 10 }, () => "<i></i>").join("");
+        save();
+        if (W.i >= 10) certificate(); else { renderQ(); say(`أكمل من السؤال ${ar(W.i + 1)} يا ${nm()}. بالتوفيق!`); }
+      } else if (saved.screen === "st1") station1();
+      else if (saved.screen === "st2") station2();
+      else openMenu();
+    });
+  };
+  $("#freshBtn").onclick = () => {
+    sfx.tap(); clearSave();
+    $("#resumeBox").hidden = true; $("#nameForm").hidden = false;
+    if (G && !RM) gsap.from("#nameForm", { y: -20, autoAlpha: 0, duration: .4 });
+    $("#nameIn").focus({ preventScroll: true });
+  };
+}
+entrance($("#welcome"), saved ? $("#resumeBox") : $("#nameForm"), $("#owlBig"));
+setTimeout(() => (saved ? $("#resumeBtn") : $("#nameIn")).focus({ preventScroll: true }), 300);
+
+/* ================= self-check of the hand-picked numbers (console only) ================= */
+(function check() {
+  const bad = [];
+  const cancels = (A, B) => { const v = [A.n, A.w ? 1 : A.d, B.w ? 1 : B.d, B.n]; let n = 0;
+    [[0, 3], [2, 1], [0, 1], [2, 3]].forEach(([i, j]) => { const g = gcd(v[i], v[j]); if (g > 1) { n++; v[i] /= g; v[j] /= g; } });
+    const p = v[0] * v[2], q = v[1] * v[3]; return { n, simple: gcd(p, q) === 1, p, q }; };
+  const withCancel = PROB.filter(P => cancels(P.A, P.B).n > 0).length;
+  if (withCancel !== 3) bad.push("problems needing cancellation: " + withCancel);
+  PROB.concat(CX).forEach((P, i) => { const c = cancels(P.A, P.B); if (!c.simple) bad.push("not simplest after one cancel " + i); });
+  CX.forEach((X, i) => { const v = [X.A.n, X.A.w ? 1 : X.A.d, X.B.w ? 1 : X.B.d, X.B.n]; X.pairs.forEach(([a, b]) => { if (gcd(v[a], v[b]) < 2) bad.push("cx pair " + i); }); });
+  QUICK.forEach((Q, i) => { if (Q.a >= Q.opts.length) bad.push("quick " + i); });
+  if (bad.length) console.warn("bank check:", bad); else console.log("bank check ok");
+})();
+}
+</script>
+</body>
+</html>
