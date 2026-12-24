@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بوابات هندوس: خواص شبه المنحرف</title>
+<meta name="claude:search" content="لعبة رياضيات تفاعلية بالعربية للصف السادس عن خواص شبه المنحرف. تذكير سريع يسحب فيه الطالب رأس الشكل ويكشف الخواص ويفرز البوابات، ثم ورقة عمل من عشرة أسئلة بمؤقت ربع ساعة. تصميم دفتر مربعات مع شخصية روبوت مهندس مساعد.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Same squared maths notebook as أ. ريم's other games: red margin rule, navy band.
+   Colour roles: bases (parallel sides) blue, legs red, equal angles share one colour, the unknown angle is yellow. */
+:root{
+  --paper:#f5f8fd; --grid:#dde5f4; --ink:#1b2a57; --soft:#56628c; --rule:#dc5048;
+  --mark:#ffe14a; --tile:#ffffff; --edge:#b7c3e2; --line:#c5cfe9;
+  --ok:#14774f; --ok-bg:#dff3e8; --bad:#ae2f28; --bad-bg:#fbe4e1; --tip-bg:#fff6cc; --tip:#6b5200;
+  --band:#22307c; --sun:#ffd84a; --bot:#2fb0a8; --bot2:#14615c;
+  --c1:#e2553a; --c2:#2867d6; --c3:#169a68; --c4:#7d4ad6; --c5:#d98d0b; --c6:#d03a72;
+  --f-display:"Lalezar","Readex Pro",Tahoma,sans-serif;
+  --f-body:"Readex Pro","Segoe UI",Tahoma,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background-color:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--rule);outline-offset:3px}
+.app{position:relative;max-width:980px;margin:0 auto;padding:0 16px calc(var(--hb,130px) + 24px)}
+.app::before{content:"";position:absolute;top:0;bottom:0;right:6px;width:2px;background:var(--rule);opacity:.5;pointer-events:none}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:400;line-height:1.25;margin:0;text-wrap:balance}
+.num{font-family:var(--f-display);font-variant-numeric:tabular-nums}
+
+/* ---------- band ---------- */
+.hero{position:relative;overflow:hidden;background:var(--band);color:#fff;border-radius:0 0 22px 22px;padding:18px 20px 16px;margin:0 -16px 18px}
+.fsym{position:absolute;font-family:var(--f-display);color:#fff;opacity:.12;pointer-events:none;line-height:1;user-select:none}
+.hero-in{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.kicker{margin:0;font-size:13px;opacity:.8}
+.hero h1{font-size:clamp(28px,6vw,40px)}
+.hero h1 span{color:var(--sun)}
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;font:600 14px/1 var(--f-body);color:#fff;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 12px 6px 6px;min-height:40px}
+.pill.btnlike{cursor:pointer}
+.pill .av{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;color:var(--band);font-family:var(--f-display);font-size:18px}
+.pill b{font-family:var(--f-display);font-weight:400;font-size:20px}
+.pill.score{padding:6px 12px}
+.ibtn{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:#fff;display:grid;place-items:center}
+.ibtn svg{width:20px;height:20px}
+.ibtn[aria-pressed="false"]{opacity:.55}
+
+/* ---------- round head ---------- */
+.rhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:12px}
+.rhead h2{font-size:clamp(24px,5vw,32px)}
+.rhead .eyebrow{display:block;font-size:14px;color:var(--soft)}
+.rbar{display:flex;gap:5px;width:190px}
+.rbar i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.rbar i.done{background:var(--c3)}.rbar i.miss{background:var(--c1)}.rbar i.now{background:var(--ink)}
+.stepper{display:flex;gap:6px;list-style:none;margin:0 0 14px;padding:0;counter-reset:s;overflow-x:auto}
+.stepper li{counter-increment:s;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--soft);padding:6px 10px 6px 12px;border-radius:999px;background:var(--tile);border:1.5px solid var(--line);white-space:nowrap}
+.stepper li::before{content:counter(s,arabic-indic);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);font-weight:600}
+.stepper li.now{border-color:var(--ink);color:var(--ink);font-weight:600}
+.stepper li.now::before{background:var(--ink);color:#fff}
+.stepper li.done::before{content:"✓";background:var(--c3);color:#fff}
+
+/* ---------- stage ---------- */
+.card{background:var(--tile);border:1.5px solid var(--line);border-radius:18px;padding:20px}
+.ptitle{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.sym{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--c);color:#fff;font-family:var(--f-display);font-size:28px;line-height:1;flex:none}
+.ptitle h3{font-size:24px}
+.ptitle p{margin:0;font-size:14px;color:var(--soft)}
+.stage{display:grid;gap:18px}
+@media (min-width:780px){.stage.two{grid-template-columns:1.1fr 1fr;align-items:start}}
+.side{display:grid;gap:14px;align-content:start;min-width:0}
+.ask{margin:0;font-size:19px;font-weight:600}
+.ask small{display:block;font-size:14px;color:var(--soft);font-weight:400}
+.btn{font:600 16px/1 var(--f-body);padding:13px 20px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn.primary{background:var(--ink);color:#fff;box-shadow:0 4px 0 #0d1638}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #0d1638}
+.btn:disabled{opacity:.35;cursor:default}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.note{margin:0;font-size:14px;color:var(--soft)}
+.center{text-align:center}
+
+/* figures */
+.fig{display:flex;justify-content:center;min-width:0}
+.fig svg{width:100%;max-width:460px;height:auto;overflow:visible}
+.tz{fill:#fff3b8;stroke:var(--ink);stroke-width:3.5;stroke-linejoin:round}
+.tz.draw{fill-opacity:0}
+.sd{stroke-width:7;stroke-linecap:round;fill:none}
+.sd.base{stroke:var(--c2)} .sd.leg{stroke:var(--c1)}
+.hit{stroke:transparent;stroke-width:34;stroke-linecap:round;cursor:pointer;pointer-events:stroke}
+.hit:hover+.hov,.hov.on{opacity:.35}
+.hov{stroke:var(--ink);stroke-width:10;stroke-linecap:round;opacity:0;pointer-events:none;transition:opacity .15s}
+.pm{fill:none;stroke:var(--c2);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.tick{stroke:var(--c1);stroke-width:4;stroke-linecap:round}
+.axis{stroke:var(--c4);stroke-width:3;stroke-dasharray:9 7}
+.fold{fill:var(--c4);fill-opacity:.22;stroke:var(--c4);stroke-width:2}
+.arc{fill-opacity:.25;stroke-width:2.5}
+.arc.k1{fill:var(--c2);stroke:var(--c2)} .arc.k2{fill:var(--c5);stroke:var(--c5)} .arc.kq{fill:var(--mark);stroke:#d9a90c;fill-opacity:.7}
+.rsq{fill:none;stroke:var(--c3);stroke-width:3}
+.albl rect{fill:#fff;stroke-width:2}
+.albl text{font:700 17px var(--f-body);text-anchor:middle;dominant-baseline:central}
+.albl.k1 rect{stroke:var(--c2)} .albl.k1 text{fill:var(--c2)}
+.albl.k2 rect{stroke:var(--c5)} .albl.k2 text{fill:#a46600}
+.albl.k3 rect{stroke:var(--c3)} .albl.k3 text{fill:var(--c3)}
+.albl.kq rect{fill:var(--mark);stroke:#d9a90c} .albl.kq text{fill:var(--ink)}
+.albl.k6 rect{stroke:var(--c6)} .albl.k6 text{fill:var(--c6)}
+.diag{stroke:var(--c6);stroke-width:3;stroke-dasharray:8 6;stroke-linecap:round}
+.vtx{font:700 20px var(--f-body);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.cap{font:600 15px var(--f-body);text-anchor:middle;dominant-baseline:central}
+
+/* definition / facts */
+.def{border:2.5px solid var(--ink);border-radius:16px;padding:14px 16px;background:var(--tip-bg);font-size:18px;line-height:1.9}
+.def b{background:linear-gradient(transparent 60%,var(--mark) 60%);padding:0 3px}
+.key2{display:flex;gap:10px;flex-wrap:wrap;font-size:15px;font-weight:600}
+.key2 span{display:inline-flex;align-items:center;gap:6px}
+.key2 i{display:inline-block;width:26px;height:7px;border-radius:4px}
+.facts{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.facts li{display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:16px;line-height:1.7}
+.facts li i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;background:var(--c);margin-top:2px}
+.facts li.live{border-color:var(--ink)}
+.eqline{direction:rtl;font-family:var(--f-display);font-size:22px}
+.props{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prop{display:flex;align-items:center;gap:10px;text-align:start;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--tile);box-shadow:0 4px 0 var(--line);font-weight:600;font-size:15px;line-height:1.4;transition:transform .15s,border-color .15s}
+.prop:hover{border-color:var(--ink);transform:translateY(-2px)}
+.prop .ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--c);color:#fff;font-family:var(--f-display);font-size:20px}
+.prop.seen{border-color:var(--c3);box-shadow:0 4px 0 #9bd8bd;background:var(--ok-bg)}
+.prop.seen .ic{background:var(--c3)}
+@media (max-width:420px){.props{grid-template-columns:1fr}}
+.slide{display:grid;gap:6px;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px}
+.slide label{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:15px}
+.slide label .num{font-size:24px}
+input[type=range]{width:100%;height:34px;accent-color:var(--ink)}
+.miniq{display:grid;gap:10px;border:2px dashed var(--ink);border-radius:14px;padding:12px;background:var(--tile)}
+
+/* shapes to catch */
+.shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.shp{position:relative;padding:8px;border-radius:16px;border:2px solid var(--line);background:var(--tile);box-shadow:0 4px 0 var(--line);display:grid;place-items:center;aspect-ratio:5/4;transition:transform .15s,border-color .15s}
+.shp:hover{border-color:var(--ink);transform:translateY(-2px)}
+.shp svg{width:100%;height:100%}
+.shp .poly{fill:#e6efff;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.shp.got{border-color:var(--c3);background:var(--ok-bg);box-shadow:0 4px 0 #9bd8bd}
+.shp.got .poly{fill:#fff3b8}
+.shp.got::after{content:"✓";position:absolute;top:6px;inset-inline-start:8px;width:26px;height:26px;border-radius:50%;background:var(--c3);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.shp.nope{opacity:.45}
+.found{font-weight:600}
+@media (max-width:420px){.shapes{grid-template-columns:repeat(2,1fr)}}
+
+/* tiles + keypad */
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opts.col{display:grid;grid-template-columns:1fr 1fr}
+@media (max-width:420px){.opts.col{grid-template-columns:1fr}}
+.tile{min-width:58px;min-height:58px;padding:10px 16px;border-radius:12px;background:var(--tile);border:1.5px solid var(--edge);box-shadow:0 3px 0 var(--edge);font:600 19px/1.4 var(--f-body);color:var(--ink);text-align:start}
+.tile.n{font-size:24px;text-align:center}
+.tile.tf{flex:1;font-size:21px;text-align:center;min-height:64px}
+.tile:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+.tile.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);box-shadow:0 3px 0 var(--ok)}
+.tile.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);box-shadow:0 3px 0 var(--bad)}
+.tile:disabled{cursor:default}
+.tile.pic{display:grid;place-items:center;padding:8px;aspect-ratio:5/4}
+.tile.pic svg{width:100%;height:100%}
+.tile.pic .poly{fill:#e6efff;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.tile.pic.right .poly{fill:#c9efdc}
+.tile.pic.wrong .poly{fill:#f8d3cf}
+.opts.pics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:560px){.opts.pics{grid-template-columns:repeat(2,1fr)}}
+.stmt{font-size:21px;font-weight:600;line-height:1.8;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin:0}
+.pad{display:grid;grid-template-columns:repeat(3,68px);gap:8px}
+.key{height:52px;border-radius:12px;background:var(--tile);border:1.5px solid var(--edge);box-shadow:0 3px 0 var(--edge);font:600 24px/1 var(--f-body);color:var(--ink)}
+.key:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+.key.fn{font-size:15px}
+.key.go{background:var(--ink);color:#fff;border-color:var(--ink);font-size:16px;box-shadow:0 3px 0 #0d1638}
+.key:disabled{opacity:.4;cursor:default}
+.flash{background:var(--bad-bg)!important;border-color:var(--bad)!important}
+.answer{display:grid;gap:14px;justify-items:center}
+.ans-eq{display:flex;align-items:center;gap:10px;font:600 24px/1.4 var(--f-body);flex-wrap:wrap;justify-content:center}
+.ans-box{min-width:96px;height:64px;border-radius:12px;border:3px solid var(--ink);display:grid;place-items:center;font-family:var(--f-display);font-size:36px;background:var(--tip-bg);padding:0 10px}
+.ans-box.empty{color:var(--edge)}
+.ans-box.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.ans-box.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+
+/* feedback */
+.result{display:grid;gap:10px;padding:14px 16px;border-radius:14px;border:2px solid}
+.result.ok{background:var(--ok-bg);border-color:var(--ok);color:#0d5236}
+.result.no{background:var(--bad-bg);border-color:var(--bad);color:#7e1f1a}
+.result h4{font-size:22px}
+.result p{margin:0;font-size:16px;line-height:1.8}
+.steps{display:grid;gap:4px;font-family:var(--f-display);font-size:20px;color:var(--ink)}
+
+/* menu */
+.menu{display:grid;gap:16px}
+.menu h2{font-size:clamp(26px,5vw,34px)}
+.menu-sub{margin:0;color:var(--soft)}
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.mode{display:grid;gap:8px;align-content:start;justify-items:center;text-align:center;padding:18px 14px;border-radius:18px;border:2px solid var(--line);background:var(--tile);box-shadow:0 5px 0 var(--line);transition:transform .15s,border-color .15s}
+.mode:hover{transform:translateY(-3px);border-color:var(--ink)}
+.mode .art{width:130px;height:96px;display:grid;place-items:center}
+.mode .art svg{width:100%;height:100%}
+.mode strong{font-family:var(--f-display);font-weight:400;font-size:23px;line-height:1.3}
+.mode small{color:var(--soft);font-size:14px}
+.mode .tag{font-size:12px;font-weight:600;color:#fff;background:var(--c);border-radius:999px;padding:2px 10px}
+@media (max-width:560px){.modes{grid-template-columns:1fr}.mode{grid-template-columns:auto 1fr;justify-items:start;text-align:start;column-gap:14px}.mode .art{grid-row:1/4;width:96px;height:76px}}
+
+.credit{text-align:center;color:var(--soft);font-size:14px;font-weight:600;margin-top:28px}
+
+/* ---------- Handous helper bar ---------- */
+.helper{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 12px 12px;pointer-events:none}
+.helper-in{pointer-events:auto;max-width:948px;margin:0 auto;display:flex;align-items:flex-end;gap:10px}
+.helper .bw{width:78px;flex:none;border:0;background:none;padding:0;position:relative;cursor:pointer}
+#helperB{display:block}
+.helper .bw .dot{position:absolute;top:2px;inset-inline-end:2px;width:14px;height:14px;border-radius:50%;background:var(--c1);border:2px solid #fff;display:none}
+.helper.min .bw .dot.on{display:block}
+.helper.min .bubble{display:none}
+.bubble .txt{max-height:28vh;overflow-y:auto}
+.bub-x{position:absolute;top:-12px;left:-10px;width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);background:var(--tile);color:var(--ink);font:700 14px/1 var(--f-body);display:grid;place-items:center;padding:0}
+.bubble{flex:1;position:relative;background:var(--tile);border:2px solid var(--ink);border-radius:18px;padding:10px 14px;min-height:52px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(27,42,87,.16);font-size:15px;line-height:1.6}
+.bubble::after{content:"";position:absolute;bottom:14px;right:-10px;width:16px;height:16px;background:inherit;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg)}
+.bubble.ok{background:var(--ok-bg);color:#0d5236}
+.bubble.bad{background:var(--bad-bg);color:#7e1f1a}
+.bubble.tip{background:var(--tip-bg);color:var(--tip)}
+.bubble .txt{flex:1}
+.hbtns{flex:none;display:flex;flex-direction:column;gap:6px}
+.hint-btn:disabled{opacity:.45;cursor:default}
+.hint-btn{flex:none;border:1.5px solid currentColor;background:transparent;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:inherit}
+.mascot{display:block;width:100%;height:auto;overflow:visible}
+
+/* ---------- welcome modal ---------- */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(17,26,60,.55);display:flex;align-items:flex-start;justify-content:center;padding:9vh 16px 16px;overflow-y:auto}
+.modal{width:100%;max-width:440px;background:var(--tile);border-radius:24px;padding:24px 22px 22px;display:grid;gap:16px;position:relative;box-shadow:0 24px 60px rgba(10,16,40,.35)}
+.modal .bbig{width:120px;margin:-80px auto 0;filter:drop-shadow(0 6px 0 rgba(0,0,0,.08))}
+.modal h2{font-size:28px;text-align:center}
+.modal p{margin:0;text-align:center;color:var(--soft)}
+.field label.lbl{display:block;font-weight:600;margin-bottom:6px}
+.text-in{width:100%;padding:13px 16px;border:2px solid var(--edge);border-radius:12px;background:#fff;font-size:20px}
+.text-in:focus{border-color:var(--ink);outline:none}
+.text-in[aria-invalid="true"]{border-color:var(--bad)}
+.err{color:var(--bad);font-size:14px;margin:6px 0 0;min-height:1.3em}
+
+/* certificate */
+.cert{background:var(--tile);border:2px solid var(--ink);border-radius:20px;padding:30px 22px;display:grid;gap:14px;text-align:center;position:relative;overflow:hidden}
+.cert::before{content:"";position:absolute;inset:8px;border:1.5px dashed var(--edge);border-radius:14px;pointer-events:none}
+.cert .student{font-family:var(--f-display);font-size:clamp(36px,9vw,54px);background:linear-gradient(transparent 60%,var(--mark) 60%);justify-self:center;padding:8px 10px 0;line-height:1.4}
+.cert .score{font-family:var(--f-display);font-size:46px;line-height:1.2}
+.cert .score small{font-size:22px;color:var(--soft)}
+.cert table{width:100%;border-collapse:collapse}
+.cert th,.cert td{padding:8px;border-bottom:1px solid var(--line)}
+.cert th{color:var(--soft);font-weight:500;font-size:13px}
+.cert td{font-weight:600;font-size:16px}
+.mk{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-weight:700}
+.mk.y{background:var(--c3)} .mk.n{background:var(--c1)}
+
+.spark{position:fixed;z-index:60;font-family:var(--f-display);font-size:26px;pointer-events:none}
+@media (max-width:520px){
+  .card{padding:16px}
+  .rbar{width:100%}
+  .helper .bw{width:56px}
+  .bubble{font-size:14px;flex-wrap:wrap;padding:8px 12px}
+  .bubble .txt{flex-basis:100%;max-height:22vh}
+  .hbtns{flex-direction:row;flex-wrap:wrap}
+  .stmt{font-size:19px}
+}
+/* draggable vertex */
+.handle{cursor:grab;touch-action:none}
+.handle:active{cursor:grabbing}
+.handle .hc{fill:var(--ink);stroke:#fff;stroke-width:3}
+.handle .hr{fill:none;stroke:var(--ink);stroke-width:2;opacity:.5;transform-box:fill-box;transform-origin:center;animation:ring 1.4s ease-out infinite}
+.handle.moved .hr{animation:none;opacity:0}
+.handle:focus-visible .hc{stroke:var(--rule);stroke-width:4}
+@keyframes ring{from{transform:scale(.6);opacity:.7}to{transform:scale(1.8);opacity:0}}
+.drag-cap{font:600 14px var(--f-body);fill:var(--soft);text-anchor:middle}
+.live-eq{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-family:var(--f-display);font-size:24px;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;direction:rtl}
+.live-eq .k1{color:var(--c2)} .live-eq .k2{color:#a46600} .live-eq .k3{color:var(--c3)}
+
+/* sorting baskets */
+.tray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:96px;padding:10px;border-radius:16px;background:var(--paper);border:1.5px dashed var(--edge)}
+.card-sh{width:104px;height:84px;padding:6px;border-radius:14px;border:2px solid var(--line);background:var(--tile);box-shadow:0 4px 0 var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.card-sh svg{width:100%;height:100%;pointer-events:none}
+.card-sh .poly{fill:#e6efff;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.card-sh.sel{outline:4px solid var(--ink);outline-offset:2px;transform:translateY(-4px)}
+.card-sh.ghost{position:fixed;z-index:70;pointer-events:none;box-shadow:0 14px 30px rgba(27,42,87,.25);transform:rotate(-4deg) scale(1.05)}
+.card-sh.lift{opacity:.25}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bin{display:grid;gap:8px;align-content:start;min-height:170px;padding:10px;border-radius:18px;border:3px solid var(--c);background:color-mix(in srgb,var(--c) 7%,#fff);text-align:center;transition:transform .15s,box-shadow .15s}
+.bin h4{font-size:20px;color:var(--c)}
+.bin .in{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.bin .in .card-sh{width:72px;height:58px;cursor:default;box-shadow:none;border-color:var(--c)}
+.bin.over{transform:scale(1.03);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 25%,transparent)}
+.bin svg.basket{width:56px;height:30px;justify-self:center}
+@media (max-width:420px){.card-sh{width:86px;height:70px}.bin .in .card-sh{width:58px;height:48px}}
+
+/* quiz chrome */
+.pill.timer{padding:6px 14px;gap:6px}
+.pill.timer b{direction:ltr;min-width:58px;text-align:center}
+.pill.timer.low{background:var(--c1);border-color:var(--c1)}
+.qnav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.qnav button{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--tile);font:600 16px/1 var(--f-body);color:var(--soft)}
+.qnav button.ans{background:var(--ink);border-color:var(--ink);color:#fff}
+.qnav button.now{outline:3px solid var(--mark);outline-offset:1px;border-color:var(--ink);color:var(--ink)}
+.qnav button.ans.now{color:#fff}
+.tile.chosen{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 3px 0 #0d1638}
+.tile.pic.chosen{background:#dfe8fb;border:3px solid var(--ink);color:var(--ink)}
+.tile.pic.chosen .poly{fill:#fff3b8}
+.qfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1.5px solid var(--line)}
+.saved{font-size:13px;color:var(--soft);align-self:center}
+
+/* sheet (summary in the quiz, confirm) */
+.sheet{position:fixed;inset:0;z-index:55;background:rgba(17,26,60,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.sheet-in{width:100%;max-width:620px;max-height:86vh;overflow:auto;background:var(--tile);border-radius:22px;padding:20px;display:grid;gap:14px;box-shadow:0 24px 60px rgba(10,16,40,.35)}
+.sheet-in h3{font-size:26px}
+@media (min-width:700px){.sheet{align-items:center}}
+
+/* review + honour board */
+.review{display:grid;gap:10px;text-align:start}
+.rv{display:grid;gap:6px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper)}
+.rv.y{border-inline-start:6px solid var(--c3)} .rv.n{border-inline-start:6px solid var(--c1)}
+.rv .top{display:flex;gap:10px;align-items:center;font-weight:600}
+.rv .q{margin:0;font-size:15px}
+.rv .a{margin:0;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.rv .a b{font-weight:700}
+.rv .why{margin:0;font-size:14px;color:var(--soft)}
+.rv .mini{width:56px;height:44px;flex:none}
+.rv .mini .poly{fill:#e6efff;stroke:var(--ink);stroke-width:4}
+.honor{border:2px solid var(--ink);border-radius:18px;padding:16px;background:var(--tile);display:grid;gap:8px}
+.honor h3{font-size:26px;display:flex;align-items:center;gap:10px}
+.honor ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.honor li{display:grid;grid-template-columns:34px 1fr auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--paper);font-weight:600}
+.honor li .rk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-family:var(--f-display);font-size:17px}
+.honor li:nth-child(1) .rk{background:var(--sun)} .honor li:nth-child(2) .rk{background:#d9dfee} .honor li:nth-child(3) .rk{background:#f0c39a}
+.honor li.me{outline:3px solid var(--mark)}
+.honor li .sc{font-family:var(--f-display);font-size:20px}
+.honor li .tm{font-size:13px;color:var(--soft)}
+.modal .gate{position:absolute;inset:auto 0 0 0;height:100%;pointer-events:none;opacity:.08}
+.resume{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Handous the robot engineer, who measures angles with arms that open like a protractor (an original drawing) -->
+<template id="mascotTpl"><svg class="mascot" viewBox="0 0 96 88" aria-hidden="true">
+<path d="M30 58L16 70" stroke="var(--bot2)" stroke-width="5" stroke-linecap="round"/><circle cx="14" cy="72" r="4.5" fill="var(--bot2)"/>
+<g class="arm"><path d="M66 56L80 42" stroke="var(--bot2)" stroke-width="5" stroke-linecap="round"/><path d="M77 40a10 10 0 0 1 20 0z" fill="#ffd84a" stroke="#1b2a57" stroke-width="2" stroke-linejoin="round"/><path d="M87 40v-6M87 40l5-4M82 33l1 2M92 33l-1 2" stroke="#1b2a57" stroke-width="1.6" stroke-linecap="round"/></g>
+<rect x="28" y="48" width="40" height="30" rx="8" fill="var(--bot)" stroke="var(--bot2)" stroke-width="2.4"/>
+<path d="M42 56h12l4 9H38z" fill="#ffd84a" stroke="#1b2a57" stroke-width="1.8" stroke-linejoin="round"/>
+<circle cx="37" cy="72" r="2.2" fill="#e2553a"/><circle cx="59" cy="72" r="2.2" fill="#169a68"/>
+<rect x="32" y="78" width="10" height="7" rx="3" fill="var(--bot2)"/><rect x="54" y="78" width="10" height="7" rx="3" fill="var(--bot2)"/>
+<g class="head">
+<path d="M48 14V6" stroke="var(--bot2)" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="5" r="4" fill="#ffd84a" stroke="#c99a07" stroke-width="1.5"/>
+<rect x="24" y="14" width="48" height="34" rx="11" fill="var(--bot)" stroke="var(--bot2)" stroke-width="2.4"/>
+<rect x="19" y="24" width="6" height="12" rx="3" fill="var(--bot2)"/><rect x="71" y="24" width="6" height="12" rx="3" fill="var(--bot2)"/>
+<rect x="30" y="20" width="36" height="22" rx="7" fill="#1b2a57"/>
+<circle cx="40" cy="30" r="4.4" fill="#7fe6ff"/><circle cx="56" cy="30" r="4.4" fill="#7fe6ff"/><circle cx="41.3" cy="28.6" r="1.4" fill="#fff"/><circle cx="57.3" cy="28.6" r="1.4" fill="#fff"/>
+<path d="M42 36q6 4 12 0" stroke="#7fe6ff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+</g>
+</svg></template>
+
+<div class="app">
+  <header class="hero" id="hero">
+    <div class="hero-in">
+      <div>
+        <p class="kicker">رياضيات · الصف السادس · خواص شبه المنحرف</p>
+        <h1>بوابات <span>هندوس</span></h1>
+      </div>
+      <div class="hud">
+        <button class="pill btnlike" id="whoBtn" type="button" aria-label="تغيير الاسم"><span class="av" id="whoAv"></span><span id="whoName">—</span></button>
+        <button class="ibtn" id="homeBtn" type="button" aria-label="القائمة الرئيسية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
+        <span class="pill timer" id="timerPill" role="timer" aria-label="الوقت المتبقي" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg><b id="timerTxt">١٥:٠٠</b></span>
+        <button class="ibtn" id="soundBtn" type="button" aria-pressed="true" aria-label="الصوت مفعّل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path id="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <section id="menu" class="menu">
+    <div><h2 id="menuTitle">ماذا تريد أن تلعب؟</h2><p class="menu-sub">ابدأ بالتذكير السريع ثم ورقة العمل، ويمكنك العودة إلى هنا في أي وقت.</p></div>
+    <div class="modes" id="modes"></div>
+  </section>
+
+  <main id="game" hidden>
+    <div class="rhead">
+      <div><span class="eyebrow" id="roundLabel"></span><h2 id="roundTitle"></h2></div>
+      <div class="rbar" id="roundBar" aria-hidden="true"></div>
+    </div>
+    <ol class="stepper" id="stepper"></ol>
+    <section class="card" id="stage"></section>
+  </main>
+
+  <section id="final" hidden></section>
+  <footer class="credit">إعداد: أ. ريم</footer>
+</div>
+
+<div class="helper" id="helper">
+  <div class="helper-in">
+    <button type="button" class="bw" id="helperBtn" aria-label="إظهار كلام هندوس أو إخفاؤه" aria-expanded="true"><span id="helperB"></span><span class="dot" id="helperDot"></span></button>
+    <div class="bubble" id="bubble"><button type="button" class="bub-x" id="bubX" aria-label="إخفاء الفقاعة">✕</button><span class="txt" id="bubbleTxt" aria-live="polite">أهلًا! أنا هندوس.</span><span class="hbtns"><button type="button" class="hint-btn" id="hintBtn">ساعدني يا هندوس</button><button type="button" class="hint-btn" id="sumBtn" hidden>الخلاصة</button></span></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden><div class="sheet-in" id="sheetIn"></div></div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+  <div class="modal" id="modal">
+    <div class="bbig" id="modalB"></div>
+    <h2 id="wTitle">أهلًا بك في بوابات هندوس!</h2>
+    <p id="wSub">أنا الروبوت المهندس هندوس، أصمّم بوابات على شكل شبه منحرف وأقيس زواياها بذراعيّ. هيا نتذكر خواصه معًا!</p>
+    <div class="resume" id="resume" hidden><button type="button" class="btn primary" id="resGo">أكمل</button><button type="button" class="btn" id="resNew">ابدأ من جديد</button></div>
+    <form id="wForm" class="field" novalidate style="display:grid;gap:14px">
+      <div>
+        <label class="lbl" for="wName">ما اسمك؟</label>
+        <input id="wName" class="text-in" maxlength="20" autocomplete="off" placeholder="اكتب اسمك هنا" aria-describedby="wErr">
+        <p class="err" id="wErr" role="alert"></p>
+      </div>
+      <button class="btn primary" type="submit" style="width:100%;font-size:18px">لنبدأ</button>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+(function(){
+"use strict";
+/* ---------- helpers ---------- */
+const AR="٠١٢٣٤٥٦٧٨٩";
+const ar=n=>String(n).replace(/\d/g,d=>AR[+d]);
+const dg=n=>ar(n)+"°";
+const dec=n=>ar(String(n).replace(".","٫"));
+const cm=n=>dec(n)+" سم";
+const $=s=>document.querySelector(s);
+const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const tpl=id=>document.getElementById(id).innerHTML;
+/* Arabic counting: ١ دقيقة، ٢ دقيقتان، ٣–١٠ دقائق، ١١+ دقيقة */
+const cnt=(n,one,two,few,many)=>n===1?one:n===2?two:n>=3&&n<=10?ar(n)+" "+few:ar(n)+" "+many;
+const mins=n=>cnt(n,"دقيقة واحدة","دقيقتان","دقائق","دقيقة");
+const secs=n=>cnt(n,"ثانية واحدة","ثانيتان","ثوانٍ","ثانية");
+const dur=t=>{const m=Math.floor(t/60),s=t%60;return m&&s?mins(m)+" و"+secs(s):m?mins(m):secs(s)};
+const clock=t=>{t=Math.max(0,Math.ceil(t));return ar(String(Math.floor(t/60)).padStart(2,"0"))+":"+ar(String(t%60).padStart(2,"0"))};
+
+/* ---------- motion ---------- */
+const G=window.gsap||null;let RM=!G;
+if(G){G.defaults({ease:"power3.out",duration:.45});G.matchMedia().add("(prefers-reduced-motion: reduce)",()=>{RM=true;return()=>{RM=false}})}
+const live=()=>G&&!RM;
+const T={
+  from(t,v){if(live())return G.from(t,v);v.onComplete&&v.onComplete()},
+  fromTo(t,a,b){if(live())return G.fromTo(t,a,b);b.onComplete&&b.onComplete()}
+};
+function shake(el){if(!el)return;const els=el.length!==undefined?[...el]:[el];els.forEach(e=>{e.classList.add("flash");setTimeout(()=>e.classList.remove("flash"),600)});if(live())G.fromTo(els,{x:-9},{x:0,duration:.6,ease:"elastic.out(1,.3)"})}
+function pop(el){T.fromTo(el,{scale:1.25},{scale:1,duration:.45,ease:"back.out(2.2)"})}
+function burst(el){
+  if(!live()||!el)return;
+  const r=el.getBoundingClientRect(),syms=["∥","°","١٨٠","∠","٣٦٠","⊥","٩٠","="];
+  for(let j=0;j<14;j++){
+    const s=document.createElement("span");s.className="spark";s.textContent=syms[j%syms.length];
+    s.style.left=(r.left+r.width/2)+"px";s.style.top=(r.top+30)+"px";s.style.color="var(--c"+(1+j%6)+")";document.body.appendChild(s);
+    const a=Math.random()*Math.PI*2,d=70+Math.random()*80;
+    G.fromTo(s,{x:0,y:0,scale:.4,autoAlpha:1},{x:Math.cos(a)*d,y:Math.sin(a)*d-30,scale:1.2,rotation:(Math.random()-.5)*120,autoAlpha:0,duration:1,ease:"power2.out",onComplete:()=>s.remove()});
+  }
+}
+/* ---------- auto-scroll: keep the active part above Metri's bubble ---------- */
+let viewT=null;
+function view(el,where){
+  if(!el)return;clearTimeout(viewT);
+  viewT=setTimeout(()=>{
+    const r=el.getBoundingClientRect(),bar=($("#helper").offsetHeight||90)+12,top=12,vh=window.innerHeight;
+    if(where==="top"){window.scrollBy({top:r.top-top,behavior:live()?"smooth":"auto"});return}
+    if(r.top>=top&&r.bottom<=vh-bar)return;
+    const dy=r.height>vh-bar-top?r.top-top:r.bottom-(vh-bar);
+    window.scrollBy({top:dy,behavior:live()?"smooth":"auto"});
+  },140);
+}
+/* ---------- sound ---------- */
+let AC=null,soundOn=true;
+function tone(fs,dur,type,vol){if(!soundOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime;fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;const st=t0+i*dur;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(vol||.15,st+.01);g.gain.exponentialRampToValueAtTime(.001,st+dur*1.8);o.connect(g);g.connect(AC.destination);o.start(st);o.stop(st+dur*2)})}catch(e){}}
+const sfx={ok:()=>tone([660,990],.08),bad:()=>tone([240,190],.11,"triangle",.12),win:()=>tone([523,659,784,1047],.1),tap:()=>tone([520],.05,"sine",.08),tick:()=>tone([880],.03,"square",.03)};
+$("#soundBtn").addEventListener("click",()=>{soundOn=!soundOn;$("#soundBtn").setAttribute("aria-pressed",soundOn);$("#soundBtn").setAttribute("aria-label",soundOn?"الصوت مفعّل":"الصوت متوقف");$("#waves").style.display=soundOn?"":"none";if(soundOn)sfx.ok()});
+
+/* ---------- state + autosave ---------- */
+const QUIZ_SECS=15*60,HINTS=3;
+const freshR=()=>({sides:{},caught:{},iso:{},isoT:70,isoMoved:0,rt:{},rtT:55,rtMoved:0,sorted:{}});
+const S={name:"",mode:null,step:0,r:freshR(),quiz:[],qi:0,answers:[],startedAt:0,submitted:false,timeUp:false,results:[],score:0,sent:false,hintFn:null,hints:0,spent:0};
+const SV_KEY="trapGame:v1:"+location.pathname;
+function save(){
+  if(!S.name)return;
+  const d={name:S.name,mode:S.mode,step:S.step,r:S.r};
+  if(S.mode==="quiz")Object.assign(d,{quiz:S.quiz,qi:S.qi,answers:S.answers,startedAt:S.startedAt,hinted:S.hinted});
+  else if(S.pending)d.pending=S.pending;
+  try{localStorage.setItem(SV_KEY,JSON.stringify(d))}catch(e){}
+  const el=$("#savedNote");if(el){el.textContent="حُفظ تلقائيًا ✓";clearTimeout(save.t);save.t=setTimeout(()=>{if($("#savedNote"))$("#savedNote").textContent=""},1600)}
+}
+function loadSave(){try{const d=JSON.parse(localStorage.getItem(SV_KEY));return d&&d.name?d:null}catch(e){return null}}
+function clearSave(){try{localStorage.removeItem(SV_KEY)}catch(e){}}
+/* one hand-in per device: once the quiz is handed in (or time runs out) it stays closed on this device */
+const LOCK_KEY="trapQuizDone:v1:"+location.pathname;
+function getLock(){try{return JSON.parse(localStorage.getItem(LOCK_KEY))}catch(e){return null}}
+function setLock(d){try{localStorage.setItem(LOCK_KEY,JSON.stringify(d))}catch(e){}}
+const PRAISE=()=>pick(["عمل رائع!","إجابة ممتازة!","أحسنت!","تفكير ذكي!","رائع!"]);
+
+/* ---------- Metri ---------- */
+$("#helperB").innerHTML=tpl("mascotTpl");$("#modalB").innerHTML=tpl("mascotTpl");
+/* the bubble can be folded away so it never hides the question; the page keeps room for it */
+function setMin(m){$("#helper").classList.toggle("min",m);$("#helperBtn").setAttribute("aria-expanded",!m);if(!m)$("#helperDot").classList.remove("on");fitHelper()}
+$("#bubX").addEventListener("click",()=>setMin(true));
+$("#helperBtn").addEventListener("click",()=>setMin(!$("#helper").classList.contains("min")));
+function fitHelper(){document.documentElement.style.setProperty("--hb",($("#helper").offsetHeight||110)+"px")}
+if(window.ResizeObserver)new ResizeObserver(fitHelper).observe($("#helper"));
+window.addEventListener("resize",fitHelper);
+function bq(html,type){
+  if($("#helper").classList.contains("min")){if(type==="tip")setMin(false);else $("#helperDot").classList.add("on")}
+  const b=$("#bubble");b.className="bubble"+(type?" "+type:"");
+  if(type==="ok"){sfx.ok();html='<b>'+PRAISE().replace("!",Math.random()<.45&&S.name?" يا "+esc(S.name)+"!":"!")+"</b> "+html}
+  else if(type==="bad"){sfx.bad()}
+  $("#bubbleTxt").innerHTML=html;
+  T.fromTo(b,{y:8,autoAlpha:.4},{y:0,autoAlpha:1,duration:.3});
+  const bv=$("#helperB .mascot");
+  if(live()&&bv){
+    if(type==="ok")G.fromTo(bv,{y:0},{y:-14,yoyo:true,repeat:1,duration:.18,ease:"power1.out"});
+    else if(type==="bad")G.fromTo($("#helperB .head"),{rotation:0},{keyframes:{rotation:[-9,9,-6,0]},duration:.45,transformOrigin:"50% 80%"});
+  }
+}
+/* in the quiz Metri gives at most ٣ hints in all, one per question; a hint points to the property, never to the answer */
+const quizOn=()=>S.mode==="quiz"&&!S.submitted;
+const hintsLeft=()=>HINTS-Object.keys(S.hinted||{}).length;
+function setHintLabel(){
+  const b=$("#hintBtn"),sb=$("#sumBtn");
+  if(quizOn()){
+    const used=S.hinted&&S.hinted[S.qi],n=hintsLeft();
+    b.textContent=used?"أعد التلميح":n>0?`تلميح من هندوس · بقي ${ar(n)}`:"انتهت التلميحات";
+    b.disabled=!used&&n<=0;sb.hidden=false;
+  }else{b.textContent="ساعدني يا هندوس";b.disabled=false;sb.hidden=true}
+}
+function quizHint(){
+  const q=S.quiz[S.qi];S.hinted=S.hinted||{};
+  if(!S.hinted[S.qi]){if(hintsLeft()<=0)return;S.hinted[S.qi]=1;save()}
+  quizHintText();setHintLabel();
+}
+function quizHintText(){
+  const q=S.quiz[S.qi],n=hintsLeft();
+  bq(`تلميح: ${q.tip||"ارجع إلى خلاصة هندوس، فالجواب فيها."}<br><small>${n>0?`بقي لك ${n===1?"تلميح واحد":n===2?"تلميحان":ar(n)+" تلميحات"} في ورقة العمل.`:"استعملت التلميحات الثلاثة."}</small>`,"tip");
+}
+$("#sumBtn").addEventListener("click",()=>openSummary());
+$("#hintBtn").addEventListener("click",()=>{
+  if(quizOn()){quizHint();return}
+  const h=S.hintFn&&S.hintFn(S.hints);
+  if(!h){bq("أنا معك! تابع الخطوة الحالية.","");return}
+  S.hints++;
+  bq("تلميح: "+h,"tip");
+});
+
+/* ---------- welcome window: drops in, the gate draws itself behind Metri ---------- */
+function openWelcome(first,resumeData){
+  $("#overlay").hidden=false;$("#wName").value=S.name;
+  const res=!!resumeData;
+  $("#resume").hidden=!res;$("#wForm").hidden=res;
+  if(res){
+    const where=resumeData.mode==="quiz"||resumeData.pending?resumeData.pending?"ورقة العمل، وإجاباتك محفوظة":`السؤال ${ar((resumeData.qi||0)+1)} من ورقة العمل`:resumeData.mode==="rem"?"التذكير السريع":"القائمة";
+    $("#wTitle").textContent=`أهلًا بعودتك يا ${resumeData.name}!`;
+    $("#wSub").textContent=`حفظتُ تقدّمك: توقفتَ عند ${where}. هل نكمل؟`;
+  }else{$("#wTitle").textContent="أهلًا بك في بوابات هندوس!";$("#wSub").textContent="أنا الروبوت المهندس هندوس، أصمّم بوابات على شكل شبه منحرف وأقيس زواياها بذراعيّ. هيا نتذكر خواصه معًا!"}
+  if(live()){
+    G.fromTo("#overlay",{autoAlpha:0},{autoAlpha:1,duration:.3});
+    G.fromTo("#modal",{y:-window.innerHeight*.7,rotation:-3},{y:0,rotation:0,duration:.9,ease:"bounce.out",delay:.1});
+    G.fromTo("#modalB .mascot",{y:30,autoAlpha:0},{y:0,autoAlpha:1,duration:.5,delay:.8,ease:"back.out(2)"});
+    G.fromTo("#modalB .arm",{rotation:0},{rotation:-18,yoyo:true,repeat:5,duration:.25,ease:"sine.inOut",svgOrigin:"66 56",delay:1.2});
+  }
+  if(!res)setTimeout(()=>{try{$("#wName").focus()}catch(e){}},first?950:350);
+}
+function closeWelcome(after){
+  if(live())G.to("#modal",{y:-40,autoAlpha:0,duration:.3,ease:"power2.in",onComplete:()=>{G.set("#modal",{clearProps:"all"});G.to("#overlay",{autoAlpha:0,duration:.2,onComplete:()=>{$("#overlay").hidden=true;G.set("#overlay",{clearProps:"all"});after()}})}});
+  else{$("#overlay").hidden=true;after()}
+}
+function setWho(){$("#whoName").textContent=S.name||"—";$("#whoAv").textContent=S.name?S.name.charAt(0):"؟"}
+$("#wName").addEventListener("input",()=>{$("#wErr").textContent="";$("#wName").removeAttribute("aria-invalid")});
+$("#wForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const v=$("#wName").value.trim();
+  if(!v){$("#wErr").textContent="اكتب اسمك أولًا لنبدأ";$("#wName").setAttribute("aria-invalid","true");shake($("#wName"));$("#wName").focus();return}
+  const firstTime=!S.name;
+  S.name=v.slice(0,20);setWho();sfx.win();save();
+  closeWelcome(()=>{if(firstTime)showMenu();else bq(`أهلًا يا ${esc(S.name)}! لنكمل.`)});
+});
+$("#whoBtn").addEventListener("click",()=>{if(S.mode==="quiz"&&!S.submitted)return;openWelcome(false)});
+
+/* =========================================================
+   Geometry: trapezoid أ ب ج د, أ top-right, ب bottom-right, ج bottom-left, د top-left.
+   أد ∥ ب ج. "iso": ∠ب = ∠ج = θ. "right": ∠أ = ∠ب = ٩٠°, ∠ج = θ.
+   ========================================================= */
+const YT=86,YB=206,H=YB-YT,XL={iso:40,right:60};
+function pts(type,th){
+  const d=H/Math.tan(th*Math.PI/180);
+  if(type==="iso")return {A:[360-d,YT],B:[360,YB],C:[40,YB],D:[40+d,YT]};
+  return {A:[330,YT],B:[330,YB],C:[60,YB],D:[60+d,YT]};
+}
+function angs(type,th){return type==="iso"?{A:180-th,B:th,C:th,D:180-th}:{A:90,B:90,C:th,D:180-th}}
+const NB={A:["D","B"],B:["A","C"],C:["B","D"],D:["C","A"]};
+const LET={A:"أ",B:"ب",C:"ج",D:"د"};
+const f1=n=>Math.round(n*10)/10;
+const sub=(p,q)=>[p[0]-q[0],p[1]-q[1]];
+const unit=v=>{const l=Math.hypot(v[0],v[1]);return [v[0]/l,v[1]/l]};
+const add=(p,v,k)=>[p[0]+v[0]*k,p[1]+v[1]*k];
+const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+function bis(P,v){const u1=unit(sub(P[NB[v][0]],P[v])),u2=unit(sub(P[NB[v][1]],P[v]));return {u1,u2,b:unit([u1[0]+u2[0],u1[1]+u2[1]])}}
+function arcPath(P,v,r){
+  const {u1,u2}=bis(P,v),p=P[v],a=add(p,u1,r),c=add(p,u2,r);
+  const sw=(u1[0]*u2[1]-u1[1]*u2[0])>0?1:0;
+  return `M${f1(p[0])} ${f1(p[1])}L${f1(a[0])} ${f1(a[1])}A${r} ${r} 0 0 ${sw} ${f1(c[0])} ${f1(c[1])}Z`;
+}
+function rightSq(P,v,s){const {u1,u2}=bis(P,v),p=P[v],a=add(p,u1,s),c=add(p,u2,s),m=add(a,u2,s);return `<path class="rsq" d="M${f1(a[0])} ${f1(a[1])}L${f1(m[0])} ${f1(m[1])}L${f1(c[0])} ${f1(c[1])}"/>`}
+function label(P,v,txt,k,dist){
+  const {b}=bis(P,v),c=add(P[v],b,dist||54),w=Math.max(46,txt.length*11+18);
+  return `<g class="albl ${k}"><rect x="${f1(c[0]-w/2)}" y="${f1(c[1]-15)}" width="${w}" height="30" rx="9"/><text x="${f1(c[0])}" y="${f1(c[1]+1)}" direction="ltr">${txt}</text></g>`;
+}
+function vtxLbl(P){return Object.keys(P).map(v=>{const {b}=bis(P,v),c=add(P[v],b,-20);return `<text class="vtx" x="${f1(c[0])}" y="${f1(c[1])}">${LET[v]}</text>`}).join("")}
+function chev(x,y){return `<path class="pm" d="M${x+4} ${y-7}L${x-4} ${y}L${x+4} ${y+7}"/>`}
+function tickAt(p,q){const m=mid(p,q),u=unit(sub(q,p)),n=[-u[1],u[0]],a=add(m,n,9),b=add(m,n,-9);return `<line class="tick" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"/>`}
+/* o: {type,th,colorSides,par,legs,axis,fold,ang:{A:{t,k,sq}},hit,handle,moved} */
+function trap(o){
+  const P=pts(o.type,o.th),poly=[P.A,P.B,P.C,P.D].map(p=>f1(p[0])+","+f1(p[1])).join(" ");
+  let s=`<svg viewBox="0 0 400 260" role="img" aria-label="${o.aria||"شبه منحرف"}">`;
+  s+=`<polygon class="tz" id="${o.id||"tz"}" points="${poly}"/>`;
+  if(o.axis)s+=`<line class="axis" x1="200" y1="${YT-34}" x2="200" y2="${YB+30}"/>`;
+  if(o.fold)s+=`<polygon class="fold" id="foldHalf" points="${f1(P.D[0])},${YT} 200,${YT} 200,${YB} ${f1(P.C[0])},${YB}"/>`;
+  if(o.colorSides){
+    s+=`<line class="sd base" x1="${f1(P.D[0])}" y1="${YT}" x2="${f1(P.A[0])}" y2="${YT}"/><line class="sd base" x1="${P.C[0]}" y1="${YB}" x2="${P.B[0]}" y2="${YB}"/>`;
+    s+=`<line class="sd leg" x1="${f1(P.C[0])}" y1="${YB}" x2="${f1(P.D[0])}" y2="${YT}"/><line class="sd leg" x1="${f1(P.B[0])}" y1="${YB}" x2="${f1(P.A[0])}" y2="${YT}"/>`;
+  }
+  if(o.par){const mt=mid(P.D,P.A),mb=mid(P.C,P.B);s+=chev(mt[0],YT)+chev(mb[0],YB)}
+  if(o.legs)s+=tickAt(P.C,P.D)+tickAt(P.B,P.A);
+  if(o.diag)s+=`<line class="diag d1" x1="${f1(P.A[0])}" y1="${YT}" x2="${f1(P.C[0])}" y2="${YB}"/><line class="diag d2" x1="${f1(P.B[0])}" y1="${YB}" x2="${f1(P.D[0])}" y2="${YT}"/>`;
+  /* side labels: {AB:{t,k}} legs sit outside the leg, diagonals {AC,BD} sit on the line */
+  const SL=o.sides||{};
+  Object.keys(SL).forEach(key=>{
+    const a=P[key[0]],b=P[key[1]],L=SL[key],w=Math.max(46,L.t.length*10+18);let c;
+    if(key==="AC"||key==="BD"){const top=key==="AC"?P.A:P.D,bot=key==="AC"?P.C:P.B;c=add(top,unit(sub(bot,top)),Math.hypot(bot[0]-top[0],bot[1]-top[1])*.72)}
+    else{const m=mid(a,b),u=unit(sub(b,a));let n=[-u[1],u[0]];const cen=[200,(YT+YB)/2];if((m[0]+n[0]-cen[0])**2+(m[1]+n[1]-cen[1])**2<(m[0]-cen[0])**2+(m[1]-cen[1])**2)n=[-n[0],-n[1]];c=add(m,n,38)}
+    s+=`<g class="albl ${L.k}"><rect x="${f1(c[0]-w/2)}" y="${f1(c[1]-15)}" width="${w}" height="30" rx="9"/><text x="${f1(c[0])}" y="${f1(c[1]+1)}">${L.t}</text></g>`;
+  });
+  const A=o.ang||{};
+  Object.keys(A).forEach(v=>{const a=A[v];if(a.sq)s+=rightSq(P,v,18);else s+=`<path class="arc ${a.k}" d="${arcPath(P,v,a.r||28)}"/>`});
+  Object.keys(A).forEach(v=>{const a=A[v];if(a.t)s+=label(P,v,a.t,a.k,a.d)});
+  if(o.verts!==false)s+=vtxLbl(P);
+  if(o.hit){
+    const sides={top:[P.D,P.A],bottom:[P.C,P.B],left:[P.C,P.D],right:[P.B,P.A]};
+    Object.keys(sides).forEach(k=>{const [p,q]=sides[k];const ln=`x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}"`;
+      s+=`<line class="hit" data-s="${k}" ${ln} role="button" tabindex="0" aria-label="${k==="top"?"الضلع العلوي أد":k==="bottom"?"الضلع السفلي ب ج":k==="left"?"الضلع ج د":"الضلع أ ب"}"/><line class="hov" ${ln}/>`});
+  }
+  if(o.handle){
+    const h=P.D;
+    s+=`<g class="handle${o.moved?" moved":""}" tabindex="0" role="slider" aria-label="اسحب الرأس د لتغيير الشكل" aria-valuemin="${o.min}" aria-valuemax="${o.max}" aria-valuenow="${o.th}" aria-valuetext="${dg(o.th)}"><circle class="hr" cx="${f1(h[0])}" cy="${YT}" r="15"/><circle class="hc" cx="${f1(h[0])}" cy="${YT}" r="11"/></g>`;
+    if(!o.moved)s+=`<text class="drag-cap" x="${f1(h[0])}" y="${YT-46}">⟷ اسحبني</text>`;
+  }
+  return s+"</svg>";
+}
+/* drag the top-left vertex د along the top base: the angle is measured live */
+function dragVertex(fig,type,min,max,get,set){
+  const svgPt=e=>{const svg=fig.querySelector("svg"),m=svg.getScreenCTM().inverse(),p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(m)};
+  const toTh=x=>{const d=Math.max(4,x-XL[type]);return Math.max(min,Math.min(max,Math.round(Math.atan(H/d)*180/Math.PI)))};
+  let drag=false;
+  fig.addEventListener("pointerdown",e=>{
+    if(!e.target.closest(".handle"))return;
+    e.preventDefault();drag=true;
+    const mv=ev=>{if(!drag)return;const th=toTh(svgPt(ev).x);if(th!==get()){set(th,true);if(th%5===0)sfx.tick()}};
+    const up=()=>{drag=false;document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);save()};
+    document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
+  });
+  fig.addEventListener("keydown",e=>{
+    if(!e.target.closest(".handle"))return;
+    const k={ArrowLeft:1,ArrowDown:-1,ArrowRight:-1,ArrowUp:1}[e.key];if(!k)return;
+    e.preventDefault();const th=Math.max(min,Math.min(max,get()+k));set(th,true);save();
+    const h=fig.querySelector(".handle");if(h)h.focus();
+  });
+}
+
+/* small shapes for catching, sorting and picture questions (viewBox 0 0 100 80) */
+const SH={
+  iso:{p:"30,14 70,14 92,66 8,66",t:1,why:"فيه ضلعان متوازيان: العلوي والسفلي.",name:"شبه منحرف متساوي الساقين",g:"iso"},
+  isoU:{p:"6,14 94,14 70,66 30,66",t:1,name:"شبه منحرف متساوي الساقين مقلوب",g:"iso"},
+  isoS:{p:"14,8 14,72 86,56 86,24",t:1,name:"شبه منحرف متساوي الساقين مدوّر",g:"iso"},
+  right:{p:"14,12 58,12 90,68 14,68",t:1,why:"فيه ضلعان متوازيان، وساق عمودية على القاعدتين.",name:"شبه منحرف قائم الزاوية",g:"right",sq:[[14,12,1,1],[14,68,1,-1]]},
+  rightM:{p:"42,12 86,12 86,68 10,68",t:1,name:"شبه منحرف قائم الزاوية معكوس",g:"right",sq:[[86,12,-1,1],[86,68,-1,-1]]},
+  rightU:{p:"14,12 90,12 58,68 14,68",t:1,name:"شبه منحرف قائم الزاوية مقلوب",g:"right",sq:[[14,12,1,1],[14,68,1,-1]]},
+  flip:{p:"6,14 94,14 66,66 22,66",t:1,why:"القاعدة الصغرى في الأسفل هنا، لكنه ما زال شبه منحرف: فيه ضلعان متوازيان.",name:"شبه منحرف مقلوب",g:"plain"},
+  scal:{p:"20,14 64,14 94,66 4,66",t:1,why:"فيه ضلعان متوازيان.",name:"شبه منحرف مختلف الساقين",g:"plain"},
+  quad:{p:"50,8 90,72 50,50 10,72",t:0,why:"لا يوجد في هذا الشكل ضلعان متوازيان، فليس شبه منحرف.",name:"شكل رباعي ليس فيه ضلعان متوازيان"},
+  tri:{p:"50,8 92,70 8,70",t:0,why:"هذا مثلث له ثلاثة أضلاع، وشبه المنحرف شكل رباعي.",name:"مثلث"},
+  kite:{p:"50,6 84,26 50,76 16,26",t:0,why:"لا يوجد في هذا الشكل ضلعان متوازيان، فليس شبه منحرف.",name:"شكل رباعي بلا أضلاع متوازية"}
+};
+const shapeSVG=k=>{const s=SH[k];return `<svg viewBox="0 0 100 80" aria-hidden="true"><polygon class="poly" points="${s.p}"/>${(s.sq||[]).map(([x,y,dx,dy])=>`<path d="M${x} ${y+9*dy}h${9*dx}v${-9*dy}" fill="none" stroke="#169a68" stroke-width="2.5"/>`).join("")}</svg>`};
+
+/* =========================================================
+   Menu
+   ========================================================= */
+const ART_REM=`<svg viewBox="0 0 130 96" aria-hidden="true"><polygon points="38,22 92,22 120,80 10,80" fill="#fff3b8" stroke="#1b2a57" stroke-width="3" stroke-linejoin="round"/><line x1="38" y1="22" x2="92" y2="22" stroke="#2867d6" stroke-width="6" stroke-linecap="round"/><line x1="10" y1="80" x2="120" y2="80" stroke="#2867d6" stroke-width="6" stroke-linecap="round"/><line x1="65" y1="8" x2="65" y2="92" stroke="#7d4ad6" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="38" cy="22" r="7" fill="#1b2a57" stroke="#fff" stroke-width="2.5"/></svg>`;
+const ART_QUIZ=`<svg viewBox="0 0 130 96" aria-hidden="true"><rect x="22" y="8" width="86" height="82" rx="10" fill="#fff" stroke="#1b2a57" stroke-width="3"/><circle cx="92" cy="22" r="11" fill="none" stroke="#e2553a" stroke-width="3"/><path d="M92 16v6l4 3" stroke="#e2553a" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="34" y="36" width="56" height="7" rx="3.5" fill="#c5cfe9"/><rect x="34" y="50" width="40" height="7" rx="3.5" fill="#c5cfe9"/><text x="65" y="80" font-size="15" font-weight="700" fill="#1b2a57" text-anchor="middle">∠ = ؟°</text></svg>`;
+function showMenu(){
+  stopTimer();
+  $("#game").hidden=true;$("#final").hidden=true;$("#menu").hidden=false;S.hintFn=null;S.mode=null;$("#timerPill").hidden=true;setHintLabel();
+  $("#menuTitle").textContent=S.name?`ماذا تريد أن تلعب يا ${S.name}؟`:"ماذا تريد أن تلعب؟";
+  const hb=honorList();
+  $("#modes").innerHTML=`
+    <button type="button" class="mode" data-mode="rem"><span class="art">${ART_REM}</span><strong>تذكير سريع مع هندوس</strong><small>التعريف والشكل، وخواص شبه المنحرف متساوي الساقين وقائم الزاوية، وفرز الأشكال.</small></button>
+    <button type="button" class="mode" data-mode="quiz"><span class="art">${ART_QUIZ}</span><strong>ورقة العمل</strong><small>ورقة عمل بكتاب مفتوح: اختر، وصح أم خطأ، ثم أوجد الزوايا. لك ربع ساعة.</small></button>`
+    +(hb.length?`<div style="grid-column:1/-1">${honorHTML(hb)}</div>`:"");
+  const lk=getLock();
+  if(lk){const b=$('#modes .mode[data-mode="quiz"]');b.querySelector("strong").textContent="نتيجة ورقة العمل";b.querySelector("small").textContent=`سُلّمت ورقة العمل على هذا الجهاز، والدرجة ${ar(lk.score)} من ${ar(10)}. اضغط لمراجعة الإجابات.`}
+  else if(S.pending){const b=$('#modes .mode[data-mode="quiz"]');b.querySelector("strong").textContent="أكمل ورقة العمل";b.querySelector("small").textContent=`إجاباتك محفوظة والوقت مستمر: بقي ${clock(QUIZ_SECS-(Date.now()-S.pending.startedAt)/1000)}.`}
+  $$("#modes .mode").forEach(b=>b.addEventListener("click",()=>{sfx.ok();b.dataset.mode==="rem"?startRem():startQuiz()}));
+  T.from("#menu .mode",{y:18,autoAlpha:0,stagger:.08});
+  window.scrollTo({top:0});
+  if(S.name)bq(`اختر يا ${esc(S.name)}: التذكير السريع أولًا، ثم ورقة العمل.`);
+  save();
+}
+$("#homeBtn").addEventListener("click",()=>{
+  if(!$("#overlay").hidden)return;
+  if(S.mode==="quiz"&&!S.submitted){confirmLeave();return}
+  showMenu();
+});
+
+/* =========================================================
+   Quick reminder: 6 short interactive steps
+   ========================================================= */
+const REM=[["التعريف",remDef],["اصطد شبه المنحرف",remCatch],["متساوي الساقين",remIso],["قائم الزاوية",remRight],["فرز البوابات",remSort],["الخلاصة",remSum]];
+function startRem(step,keep){
+  S.mode="rem";if(!keep)S.r=freshR();
+  $("#menu").hidden=true;$("#final").hidden=true;$("#game").hidden=false;$("#timerPill").hidden=true;setHintLabel();
+  $("#roundLabel").textContent="تذكير سريع";
+  $("#roundTitle").textContent="ماذا نعرف عن شبه المنحرف؟";
+  $("#roundBar").innerHTML="";$("#qnavWrap")&&$("#qnavWrap").remove();
+  T.from(".rhead",{y:10,autoAlpha:0});
+  remGo(step||0);
+}
+function remGo(i){
+  S.step=i;S.hintFn=null;S.hints=0;
+  $("#stepper").hidden=false;
+  $("#stepper").innerHTML=REM.map((x,j)=>`<li class="${j<i?"done":j===i?"now":""}"${j===i?' aria-current="step"':""}>${x[0]}</li>`).join("");
+  REM[i][1]();
+  view($(".rhead"),"top");
+  save();
+}
+const nextBtn=(id,txt,dis)=>`<div class="actions"><button type="button" class="btn primary" id="${id}"${dis?" disabled":""}>${txt}</button></div>`;
+
+/* 1. definition: tap the two parallel sides */
+function remDef(){
+  const r=S.r;
+  $("#stage").innerHTML=`
+    <div class="ptitle"><span class="sym" style="--c:var(--c2)">∥</span><div><h3>بوابة هندوس</h3><p>هذه بوابة صمّمها هندوس لورشته. انظر إلى أضلاعها.</p></div></div>
+    <div class="stage two">
+      <div class="fig" id="defFig"></div>
+      <div class="side">
+        <p class="ask">اضغط على الضلعين المتوازيين في البوابة.<small>الضلعان المتوازيان لا يلتقيان مهما امتدّا.</small></p>
+        <div class="key2" id="defKey" hidden><span><i style="background:var(--c2)"></i>القاعدتان (متوازيتان)</span><span><i style="background:var(--c1)"></i>الساقان (غير متوازيتين)</span></div>
+        <div class="def" id="defBox" hidden><b>شبه المنحرف</b> شكل رباعي فيه <b>ضلعان متوازيان</b>.<br>الضلعان المتوازيان: <b>القاعدتان</b>، والضلعان الآخران: <b>الساقان</b>.</div>
+        ${nextBtn("defNext","التالي: اصطد شبه المنحرف",true)}
+      </div>
+    </div>`;
+  const done=()=>r.sides.top&&r.sides.bottom;
+  const draw=()=>{
+    $("#defFig").innerHTML=trap({type:"iso",th:62,par:done(),colorSides:done(),hit:!done(),aria:"بوابة هندوس على شكل شبه منحرف"});
+    if(!done()){
+      ["top","bottom"].forEach(k=>{if(r.sides[k])$(`#defFig .hit[data-s="${k}"]+.hov`).classList.add("on")});
+      $$("#defFig .hit").forEach(h=>{const act=()=>tapSide(h.dataset.s,h);h.addEventListener("click",act);h.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();act()}})});
+    }
+  };
+  function tapSide(k,h){
+    if(k==="left"||k==="right"){bq("هذا الضلع مائل، ولو مددناه لالتقى بالضلع المائل الآخر، فهما غير متوازيين. ابحث عن ضلعين لا يلتقيان أبدًا.","bad");shake(h.nextElementSibling);return}
+    if(r.sides[k]){bq("اخترت هذا الضلع. اضغط على الضلع الموازي له.","");return}
+    r.sides[k]=1;sfx.tap();save();
+    if(done()){
+      draw();bq("هذان الضلعان متوازيان، نسمّيهما <b>القاعدتين</b>. والضلعان المائلان هما <b>الساقان</b>.","ok");
+      showDef();
+      if(live())G.from("#defFig .sd",{attr:{"stroke-width":16},duration:.6,stagger:.1});
+      view($("#defNext"));
+    }else{h.nextElementSibling.classList.add("on");bq("أحسنت! والآن اضغط على الضلع الذي يوازيه.","")}
+  }
+  function showDef(){$("#defKey").hidden=false;$("#defBox").hidden=false;$("#defNext").disabled=false;T.from("#defBox",{y:14,autoAlpha:0})}
+  draw();
+  if(live()&&!done()){const p=$("#tz");if(p&&p.getTotalLength){const L=p.getTotalLength();G.fromTo(p,{strokeDasharray:L,strokeDashoffset:L,fillOpacity:0},{strokeDashoffset:0,fillOpacity:1,duration:1.1,ease:"power1.inOut",onComplete:()=>G.set(p,{clearProps:"strokeDasharray,strokeDashoffset,fillOpacity"})})}}
+  if(done())showDef();
+  $("#defNext").addEventListener("click",()=>remGo(1));
+  if(!done())bq(`أهلًا يا ${esc(S.name)}! بوابتي لها أربعة أضلاع. أيّ ضلعين فيها متوازيان؟`);
+  S.hintFn=()=>"الضلعان المتوازيان هما العلوي والسفلي: المسافة بينهما واحدة على طولهما.";
+}
+
+/* 2. catch all the trapezoids */
+const CATCH=["iso","quad","flip","tri","right","kite"];
+function remCatch(){
+  const r=S.r,need=CATCH.filter(k=>SH[k].t).length;
+  const n=()=>CATCH.filter(k=>SH[k].t&&r.caught[k]).length;
+  $("#stage").innerHTML=`
+    <div class="ptitle"><span class="sym" style="--c:var(--c3)">؟</span><div><h3>اصطد أشباه المنحرف</h3><p>بعض البوابات ليست شبه منحرف. اضغط على كل شبه منحرف تراه.</p></div></div>
+    <div class="shapes" id="shapes">${CATCH.map(k=>`<button type="button" class="shp${r.caught[k]?" got":""}" data-k="${k}" aria-label="شكل">${shapeSVG(k)}</button>`).join("")}</div>
+    <p class="found center" id="found" aria-live="polite"></p>
+    ${nextBtn("catchNext","التالي: متساوي الساقين",n()<need)}`;
+  const upd=()=>{$("#found").textContent=`وجدتَ ${ar(n())} من ${ar(need)}`};upd();
+  $$("#shapes .shp").forEach(b=>b.addEventListener("click",()=>{
+    const k=b.dataset.k,s=SH[k];
+    if(r.caught[k])return;
+    if(!s.t){bq(s.why,"bad");shake(b);return}
+    r.caught[k]=1;b.classList.add("got");pop(b);upd();save();
+    if(n()===need){bq("اصطدت كل أشباه المنحرف! تذكّر: شبه المنحرف شكل رباعي فيه ضلعان متوازيان، مهما كان وضعه.","ok");$("#catchNext").disabled=false;burst(b);view($("#catchNext"))}
+    else bq(s.why,"ok");
+  }));
+  T.from("#shapes .shp",{scale:.8,autoAlpha:0,stagger:.06,ease:"back.out(1.8)"});
+  $("#catchNext").addEventListener("click",()=>remGo(2));
+  if(n()<need)bq("ابحث عن الشكل الرباعي الذي فيه ضلعان متوازيان. انتبه: بعضها مقلوب!");
+  S.hintFn=()=>"لا تنخدع بالوضع: الشكل المقلوب يبقى شبه منحرف. ابحث في كل شكل عن ضلعين متوازيين، وتأكد أن له أربعة أضلاع.";
+}
+
+/* 3. isosceles trapezoid: drag the vertex, reveal four properties */
+const ISO_P=[
+  {k:"legs",ic:"=",c:"var(--c1)",t:"الساقان"},
+  {k:"axis",ic:"⫶",c:"var(--c4)",t:"محور التماثل"},
+  {k:"base",ic:"∠",c:"var(--c2)",t:"زاويتا القاعدة"},
+  {k:"sum",ic:"+",c:"var(--c5)",t:"زاويتان على ساق واحدة"},
+  {k:"diag",ic:"✕",c:"var(--c6)",t:"القطران"}
+];
+/* lengths in the figure: ٢٠ units = ١ سم, rounded to whole centimetres */
+const lenCm=(p,q)=>Math.round(Math.hypot(p[0]-q[0],p[1]-q[1])/20); /* whole numbers only */
+function remIso(){
+  const r=S.r;
+  $("#stage").innerHTML=`
+    <div class="ptitle"><span class="sym" style="--c:var(--c4)">⫶</span><div><h3>شبه المنحرف متساوي الساقين</h3><p>اسحب الرأس د لتغيّر البوابة، واضغط كل بطاقة لتكشف خاصية.</p></div></div>
+    <div class="stage two">
+      <div class="side">
+        <div class="fig" id="isoFig"></div>
+        <div class="live-eq" id="isoEq" aria-live="polite"></div>
+      </div>
+      <div class="side">
+        <div class="props" id="isoProps">${ISO_P.map(p=>`<button type="button" class="prop${r.iso[p.k]?" seen":""}" data-k="${p.k}" style="--c:${p.c}"><span class="ic">${p.ic}</span>${p.t}</button>`).join("")}</div>
+        <div id="isoQ"></div>
+        <ul class="facts" id="isoFacts"></ul>
+        ${nextBtn("isoNext","التالي: قائم الزاوية",ISO_P.some(p=>!r.iso[p.k]))}
+      </div>
+    </div>`;
+  const draw=()=>{
+    const th=r.isoT,a=180-th,ang={B:{k:"k1",t:dg(th)},C:{k:"k1",t:dg(th)},A:{k:"k2",t:dg(a)},D:{k:"k2",t:dg(a)}};
+    const P=pts("iso",th),leg=lenCm(P.A,P.B),dia=lenCm(P.A,P.C);
+    $("#isoFig").innerHTML=trap({type:"iso",th,legs:r.iso.legs,axis:r.iso.axis,diag:r.iso.diag,par:true,ang,handle:true,moved:r.isoMoved,min:48,max:80,aria:"شبه منحرف متساوي الساقين"});
+    $("#isoEq").innerHTML=`<span class="k1">∠ب = ∠ج = ${dg(th)}</span><span>·</span><span class="k2">∠أ = ∠د = ${dg(a)}</span>`
+      +(r.iso.legs?`<span style="flex-basis:100%;height:0"></span><span style="color:var(--c1)">أ ب = ج د = ${cm(leg)}</span>`:"")
+      +(r.iso.diag?`${r.iso.legs?"<span>·</span>":`<span style="flex-basis:100%;height:0"></span>`}<span style="color:var(--c6)">أ ج = ب د = ${cm(dia)}</span>`:"");
+    const F=[];
+    if(r.iso.legs)F.push(["var(--c1)","=",`<b>الساقان متساويتان</b> في الطول: أ ب = ج د = ${cm(leg)}. فإذا عرفنا طول ساق عرفنا طول الأخرى.`]);
+    if(r.iso.axis)F.push(["var(--c4)","١",`له <b>محور تماثل واحد فقط</b>: الخط الذي يصل بين منتصفي القاعدتين. إذا طويت الشكل عليه انطبق نصفاه.`]);
+    if(r.iso.base)F.push(["var(--c2)","∠",`<b>زاويتا القاعدة متساويتان</b>: ∠ب = ∠ج = ${dg(th)}، و∠أ = ∠د = ${dg(a)}.`]);
+    if(r.iso.diag)F.push(["var(--c6)","✕",`<b>القطران متساويان</b> في الطول: أ ج = ب د = ${cm(dia)}. فإذا عرفنا طول قطر عرفنا طول الآخر.`]);
+    if(r.iso.sum)F.push(["var(--c5)","+",`<b>الزاويتان غير المتساويتين</b> على الساق نفسها مجموعهما ١٨٠°:<br><span class="eqline">∠ب + ∠أ = ${dg(th)} + ${dg(a)} = ١٨٠°</span>`]);
+    $("#isoFacts").innerHTML=F.map(f=>`<li style="--c:${f[0]}"><i>${f[1]}</i><span>${f[2]}</span></li>`).join("");
+  };
+  dragVertex($("#isoFig"),"iso",48,80,()=>r.isoT,th=>{r.isoT=th;if(!r.isoMoved){r.isoMoved=1;bq("لاحظ: مهما سحبت، تبقى ∠ب = ∠ج، وتبقى ∠أ = ∠د.","")}draw()});
+  function foldAnim(){
+    if(!live())return;
+    $("#isoFig").innerHTML=trap({type:"iso",th:r.isoT,legs:r.iso.legs,axis:true,fold:true,par:true});
+    G.fromTo("#foldHalf",{scaleX:1},{scaleX:-1,svgOrigin:"200 0",duration:.8,ease:"power2.inOut",yoyo:true,repeat:1,onComplete:draw});
+  }
+  function reveal(k,btn){
+    if(k==="axis"&&!r.iso.axis){askAxis(btn);return}
+    const first=!r.iso[k];r.iso[k]=1;btn.classList.add("seen");draw();save();
+    if(first){
+      pop(btn);
+      const msg={legs:"في متساوي الساقين تكون الساقان متساويتين، كأن للبوابة جانبين متطابقين.",
+        base:"اسحب الرأس د: مهما تغيّر الشكل تبقى زاويتا كل قاعدة متساويتين.",
+        sum:"الزاوية الحادة والمنفرجة على الساق نفسها مجموعهما دائمًا ١٨٠°. اسحب الرأس وتأكد!",
+        diag:"القطران أ ج و ب د متساويان في الطول. اسحب الرأس: يتغير طولهما معًا ويبقيان متساويين."}[k];
+      bq(msg,"ok");
+      if(live()&&k==="legs")G.from("#isoFig .tick",{scale:0,transformOrigin:"50% 50%",duration:.5,ease:"back.out(3)"});
+    }
+    checkDone();
+    view($("#isoFacts li:last-child")||$("#isoFacts"));
+  }
+  function askAxis(btn){
+    $("#isoQ").innerHTML=`<div class="miniq"><p class="ask" style="font-size:17px">كم محور تماثل لشبه المنحرف متساوي الساقين؟</p><div class="opts">${[0,1,2,4].map(n=>`<button type="button" class="tile n" data-v="${n}">${ar(n)}</button>`).join("")}</div></div>`;
+    view($("#isoQ"));
+    $$("#isoQ .tile").forEach(t=>t.addEventListener("click",()=>{
+      const v=+t.dataset.v;
+      if(v!==1){t.classList.add("wrong");t.disabled=true;bq(v===0?"له محور تماثل! جرّب أن تطويه من المنتصف بين القاعدتين.":v===2?"الطيّ الأفقي لا يطابق القاعدة الكبرى على الصغرى، فيبقى محور واحد فقط.":"أربعة محاور للمربع، أما شبه المنحرف متساوي الساقين فله محور واحد فقط.","bad");return}
+      t.classList.add("right");r.iso.axis=1;btn.classList.add("seen");pop(btn);save();
+      bq("محور تماثل واحد فقط! شاهد: نطوي البوابة على المحور فينطبق نصفاها.","ok");
+      setTimeout(()=>{$("#isoQ").innerHTML="";draw();foldAnim();checkDone();view($("#isoFacts"))},500);
+    }));
+  }
+  function checkDone(){if(ISO_P.every(p=>r.iso[p.k])&&$("#isoNext").disabled){$("#isoNext").disabled=false;bq("كشفت الخواص الخمس لمتساوي الساقين! اسحب الرأس وتأكد أنها لا تتغير، ثم انتقل.","ok")}}
+  draw();
+  $$("#isoProps .prop").forEach(b=>b.addEventListener("click",()=>reveal(b.dataset.k,b)));
+  $("#isoNext").addEventListener("click",()=>remGo(3));
+  T.from("#isoProps .prop",{y:12,autoAlpha:0,stagger:.06});
+  if(ISO_P.some(p=>!r.iso[p.k]))bq("هذه بوابة أخرى لهندوس: ساقاها متساويتان. اسحب الرأس د، ثم اكشف خواصها الخمس.");
+  S.hintFn=()=>{const left=ISO_P.filter(p=>!r.iso[p.k]);return left.length?`بقي أن تكشف: ${left.map(p=>p.t).join("، ")}.`:"كشفت كل الخواص، اضغط «التالي».";};
+}
+
+/* 4. right trapezoid */
+function remRight(){
+  const r=S.r;
+  $("#stage").innerHTML=`
+    <div class="ptitle"><span class="sym" style="--c:var(--c3)">⊾</span><div><h3>شبه المنحرف قائم الزاوية</h3><p>يصمّم هندوس بوابة ثانية ملتصقة بجدار واقف في الورشة.</p></div></div>
+    <div class="stage two">
+      <div class="side">
+        <div class="fig" id="rtFig"></div>
+        <div class="live-eq" id="rtEq" aria-live="polite" ${r.rt.sum?"":"hidden"}></div>
+      </div>
+      <div class="side">
+        <div class="miniq" id="rtQ1"><p class="ask" style="font-size:17px">الساق أ ب عمودية على القاعدتين. كم زاوية قائمة في البوابة؟</p><div class="opts">${[1,2,3,4].map(n=>`<button type="button" class="tile n" data-v="${n}">${ar(n)}</button>`).join("")}</div></div>
+        <div class="miniq" id="rtQ2" hidden><p class="ask" style="font-size:17px">∠ج = <span id="q2v"></span>. خمّن: كم ∠د؟</p><div class="opts" id="q2o"></div></div>
+        <ul class="facts" id="rtFacts"></ul>
+        ${nextBtn("rtNext","التالي: فرز البوابات",!r.rt.sum)}
+      </div>
+    </div>`;
+  const draw=()=>{
+    const th=r.rtT,ang={};
+    if(r.rt.q){ang.A={sq:1,k:"k3",t:"٩٠°"};ang.B={sq:1,k:"k3",t:"٩٠°"}}
+    if(r.rt.sum||r.rt.q2){ang.C={k:"k1",t:dg(th)};ang.D={k:r.rt.sum?"k2":"kq",t:r.rt.sum?dg(180-th):"؟"}}
+    $("#rtFig").innerHTML=trap({type:"right",th,par:true,ang,handle:!!r.rt.sum,moved:r.rtMoved,min:40,max:80,aria:"شبه منحرف قائم الزاوية"});
+    if(r.rt.sum)$("#rtEq").innerHTML=`<span class="k1">∠ج ${dg(th)}</span><span>+</span><span class="k2">∠د ${dg(180-th)}</span><span>=</span><span>١٨٠°</span>`;
+    const F=[];
+    if(r.rt.q)F.push(["var(--c3)","٢",`فيه <b>زاويتان قائمتان</b>: ∠أ = ∠ب = ٩٠°، لأن الساق أ ب عمودية على القاعدتين.`]);
+    if(r.rt.sum)F.push(["var(--c5)","+",`<b>الزاويتان غير القائمتين</b> مجموعهما ١٨٠°، إحداهما حادة والأخرى منفرجة.`]);
+    $("#rtFacts").innerHTML=F.map(f=>`<li style="--c:${f[0]}"><i>${f[1]}</i><span>${f[2]}</span></li>`).join("");
+  };
+  dragVertex($("#rtFig"),"right",40,80,()=>r.rtT,th=>{r.rtT=th;r.rtMoved=1;draw()});
+  function setupQ2(){
+    const th=r.rtT,c=180-th,opts=shuffle([...new Set([c,th,90,c+10])]);
+    $("#q2v").textContent=dg(th);$("#rtQ2").hidden=false;r.rt.q2=1;draw();
+    $("#q2o").innerHTML=opts.map(n=>`<button type="button" class="tile n" data-v="${n}">${dg(n)}</button>`).join("");
+    view($("#rtQ2"));
+    $$("#q2o .tile").forEach(t=>t.addEventListener("click",()=>{
+      const v=+t.dataset.v;
+      if(v!==c){t.classList.add("wrong");t.disabled=true;bq(v===th?"∠د ليست مساوية لـ ∠ج هنا: ∠ج حادة و∠د منفرجة.":v===90?"الزاويتان القائمتان عند الجدار فقط (أ و ب).":"اقتربت! الزاويتان القائمتان مجموعهما ١٨٠°، فيبقى للزاويتين ج و د ١٨٠° أيضًا.","bad");return}
+      t.classList.add("right");r.rt.sum=1;draw();save();
+      bq(`صحيح: ٣٦٠ − (٩٠ + ٩٠) = ١٨٠، و١٨٠ − ${ar(th)} = ${ar(c)}. اسحب الرأس د وشاهد المجموع يبقى ١٨٠°.`,"ok");
+      $("#rtEq").hidden=false;$("#rtNext").disabled=false;
+      if(live())G.from("#rtFig .albl",{scale:0,transformOrigin:"50% 50%",stagger:.08,duration:.4,ease:"back.out(2)"});
+      setTimeout(()=>{$("#rtQ2").hidden=true;view($("#rtNext"))},900);
+    }));
+  }
+  draw();
+  if(r.rt.q){$("#rtQ1").hidden=true;if(!r.rt.sum)setupQ2()}
+  $$("#rtQ1 .tile").forEach(t=>t.addEventListener("click",()=>{
+    const v=+t.dataset.v;
+    if(v!==2){t.classList.add("wrong");t.disabled=true;bq(v===1?"انظر إلى الساق الواقفة: هي عمودية على القاعدة العلوية والسفلية معًا، فعند طرفيها زاويتان قائمتان.":v===3?"لو كانت ثلاث زوايا قائمة لكانت الرابعة ٩٠° أيضًا، فيصبح الشكل مستطيلًا.":"أربع زوايا قائمة تجعل الشكل مستطيلًا.","bad");return}
+    t.classList.add("right");r.rt.q=1;draw();save();
+    if(live())G.from("#rtFig .rsq",{scale:0,transformOrigin:"50% 50%",duration:.5,ease:"back.out(3)"});
+    bq("زاويتان قائمتان عند الجدار: ∠أ و∠ب.","ok");
+    setTimeout(()=>{$("#rtQ1").hidden=true;setupQ2()},700);
+  }));
+  $("#rtNext").addEventListener("click",()=>remGo(4));
+  if(!r.rt.sum)bq("البوابة الثانية ملتصقة بالجدار من جانب واحد، والجانب الآخر مائل. ماذا تلاحظ؟");
+  S.hintFn=()=>!r.rt.q?"ضع زاوية دفترك القائمة عند طرفي الساق الواقفة أ ب.":!r.rt.sum?"الزاويتان القائمتان معًا ١٨٠°، ومجموع زوايا الرباعي ٣٦٠°، فيبقى ١٨٠° للزاويتين ج و د.":"اضغط «التالي».";
+}
+
+/* 5. sorting: drag each gate into its basket (tap a gate, then a basket, works too) */
+const SORT=["isoU","right","isoS","rightM","scal","iso","rightU"];
+const BASKET=`<svg class="basket" viewBox="0 0 56 30" aria-hidden="true"><path d="M4 8h48l-6 20H10z" fill="currentColor" opacity=".18"/><path d="M4 8h48l-6 20H10zM16 8l4 20M28 8v20M40 8l-4 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 8c0-10 32-10 32 0" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
+function remSort(){
+  const r=S.r,need=SORT.filter(k=>SH[k].g!=="plain");
+  const left=()=>need.filter(k=>!r.sorted[k]).length;
+  $("#stage").innerHTML=`
+    <div class="ptitle"><span class="sym" style="--c:var(--c6)">⇣</span><div><h3>فرز البوابات</h3><p>اسحب كل بوابة إلى سلّتها، أو اضغط البوابة ثم السلّة.</p></div></div>
+    <div class="tray" id="tray">${SORT.filter(k=>!r.sorted[k]).map(k=>`<div class="card-sh" data-k="${k}" tabindex="0" role="button" aria-label="بوابة">${shapeSVG(k)}</div>`).join("")}</div>
+    <div class="bins" style="margin-top:14px">
+      <div class="bin" data-g="iso" style="--c:var(--c4)" tabindex="0" role="button" aria-label="سلة متساوي الساقين">${BASKET}<h4>متساوي الساقين</h4><div class="in">${need.filter(k=>r.sorted[k]&&SH[k].g==="iso").map(k=>`<div class="card-sh">${shapeSVG(k)}</div>`).join("")}</div></div>
+      <div class="bin" data-g="right" style="--c:var(--c3)" tabindex="0" role="button" aria-label="سلة قائم الزاوية">${BASKET}<h4>قائم الزاوية</h4><div class="in">${need.filter(k=>r.sorted[k]&&SH[k].g==="right").map(k=>`<div class="card-sh">${shapeSVG(k)}</div>`).join("")}</div></div>
+    </div>
+    <p class="found center" id="sortLeft" aria-live="polite"></p>
+    ${nextBtn("sortNext","التالي: الخلاصة",left()>0)}`;
+  let sel=null;
+  const upd=()=>{$("#sortLeft").textContent=left()?`بقي ${ar(left())} من البوابات في الأعلى`:"فرزت كل البوابات!"};upd();
+  function drop(card,bin){
+    const k=card.dataset.k,s=SH[k];
+    if(s.g==="plain"){
+      bq(`هذه بوابة شبه منحرف، لكن ساقيها مختلفتان وليس فيها زاوية قائمة، فلا تدخل أي سلّة. اتركها في مكانها.`,"bad");shake(card);return false;
+    }
+    if(s.g!==bin.dataset.g){
+      bq(s.g==="iso"?"انظر إلى الساقين: هما متساويتان والشكل متماثل، ولا توجد زاوية قائمة.":"ابحث عن العلامة الخضراء: فيه زاويتان قائمتان وساق عمودية على القاعدتين.","bad");shake(card);return false;
+    }
+    r.sorted[k]=1;save();
+    const into=bin.querySelector(".in"),c=document.createElement("div");c.className="card-sh";c.innerHTML=shapeSVG(k);into.appendChild(c);
+    card.remove();pop(c);upd();
+    if(!left()){
+      bq("فرزٌ ممتاز! والبوابة الباقية شبه منحرف عادي: ساقاه مختلفتان وليس فيه زاوية قائمة.","ok");
+      $("#sortNext").disabled=false;burst(bin);view($("#sortNext"));
+    }else bq(s.g==="iso"?"صحيح: ساقاه متساويتان حتى وهو مقلوب أو مدوّر.":"صحيح: فيه زاويتان قائمتان.","ok");
+    return true;
+  }
+  /* pointer drag with a floating ghost */
+  $$("#tray .card-sh").forEach(card=>{
+    card.addEventListener("pointerdown",e=>{
+      e.preventDefault();
+      const r0=card.getBoundingClientRect(),ox=e.clientX-r0.left,oy=e.clientY-r0.top;
+      let ghost=null,moved=false,over=null;
+      const mv=ev=>{
+        if(!moved&&Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<6)return;
+        if(!moved){moved=true;ghost=card.cloneNode(true);ghost.classList.add("ghost");ghost.style.width=r0.width+"px";ghost.style.height=r0.height+"px";document.body.appendChild(ghost);card.classList.add("lift")}
+        ghost.style.left=(ev.clientX-ox)+"px";ghost.style.top=(ev.clientY-oy)+"px";
+        const el=document.elementFromPoint(ev.clientX,ev.clientY),b=el&&el.closest(".bin");
+        if(b!==over){over&&over.classList.remove("over");over=b;b&&b.classList.add("over")}
+      };
+      const up=ev=>{
+        document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);
+        over&&over.classList.remove("over");card.classList.remove("lift");
+        if(!moved){select(card);return}
+        const ok=over?drop(card,over):false;
+        if(ghost){if(!ok&&live()){const r1=card.getBoundingClientRect();G.to(ghost,{left:r1.left,top:r1.top,rotation:0,duration:.35,ease:"power2.out",onComplete:()=>ghost.remove()})}else ghost.remove()}
+      };
+      document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
+    });
+    card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(card)}});
+  });
+  function select(card){$$("#tray .card-sh").forEach(c=>c.classList.toggle("sel",c===card&&sel!==card));sel=sel===card?null:card;if(sel){sfx.tap();bq("الآن اضغط على السلّة المناسبة.")}}
+  $$(".bin").forEach(b=>{const act=()=>{if(sel){const c=sel;sel=null;c.classList.remove("sel");drop(c,b)}};b.addEventListener("click",act);b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();act()}})});
+  T.from("#tray .card-sh",{y:-20,autoAlpha:0,stagger:.06,ease:"back.out(1.8)"});
+  T.from(".bin",{y:20,autoAlpha:0,stagger:.1});
+  $("#sortNext").addEventListener("click",()=>remGo(5));
+  if(left())bq("ساعدني في ترتيب البوابات! متساوي الساقين في السلّة البنفسجية، وقائم الزاوية في الخضراء. انتبه: إحدى البوابات لا تدخل أي سلّة.");
+  S.hintFn=()=>"متساوي الساقين: الساقان متساويتان والشكل متماثل. قائم الزاوية: فيه علامتا الزاوية القائمة. والبوابة التي ليست هذا ولا ذاك تبقى في الأعلى.";
+}
+
+/* 6. summary */
+const SUMMARY=`
+    <ul class="facts">
+      <li style="--c:var(--c2)"><i>∥</i><span><b>شبه المنحرف</b> شكل رباعي فيه ضلعان متوازيان (القاعدتان)، والضلعان الآخران هما الساقان.</span></li>
+      <li style="--c:var(--c1)"><i>=</i><span><b>متساوي الساقين:</b> الساقان متساويتان، والقطران متساويان، وله محور تماثل واحد فقط.</span></li>
+      <li style="--c:var(--c2)"><i>∠</i><span><b>متساوي الساقين:</b> زاويتا القاعدة متساويتان، والزاويتان غير المتساويتين (على الساق نفسها) مجموعهما ١٨٠°.</span></li>
+      <li style="--c:var(--c3)"><i>⊾</i><span><b>قائم الزاوية:</b> فيه زاويتان قائمتان، والزاويتان غير القائمتين مجموعهما ١٨٠°.</span></li>
+      <li style="--c:var(--c5)"><i>٣٦٠</i><span>مجموع زوايا أي شبه منحرف ٣٦٠°، كأي شكل رباعي.</span></li>
+    </ul>`;
+function remSum(){
+  $("#stage").innerHTML=`
+    <div class="ptitle"><span class="sym" style="--c:var(--c6)">★</span><div><h3>خلاصة هندوس</h3><p>هذا كل ما تحتاجه لورقة العمل، ويمكنك فتحها أثناء حلّها أيضًا.</p></div></div>
+    <div id="sumList">${SUMMARY}</div>
+    <div class="actions" style="margin-top:14px"><button type="button" class="btn" id="sumBack">أعد التذكير</button><button type="button" class="btn primary" id="sumQuiz">${getLock()?"نتيجة ورقة العمل":"ابدأ ورقة العمل"}</button></div>`;
+  T.from("#sumList li",{x:24,autoAlpha:0,stagger:.12});
+  $("#sumBack").addEventListener("click",()=>{S.r=freshR();remGo(0)});
+  $("#sumQuiz").addEventListener("click",()=>startQuiz());
+  bq(`أحسنت يا ${esc(S.name)}! تذكّرنا كل شيء. ورقة العمل ربع ساعة، ويمكنك فتح الخلاصة فيها.`,"ok");
+  S.hintFn=()=>"اقرأ الخلاصة مرة أخرى، ثم اضغط «ابدأ ورقة العمل».";
+}
+
+/* ---------- sheet: summary (open book) and confirmations ---------- */
+function openSheet(html,focusSel){
+  $("#sheetIn").innerHTML=html;$("#sheet").hidden=false;
+  T.fromTo("#sheetIn",{y:40,autoAlpha:0},{y:0,autoAlpha:1,duration:.35});
+  setTimeout(()=>{const f=$(focusSel||"#sheetIn button");f&&f.focus()},50);
+}
+function closeSheet(){$("#sheet").hidden=true;$("#sheetIn").innerHTML=""}
+$("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet()});
+function openSummary(){
+  openSheet(`<h3 id="shTitle">خلاصة هندوس</h3>${SUMMARY}<div class="actions"><button type="button" class="btn primary" id="shClose">رجوع إلى السؤال</button></div>`);
+  $("#shClose").addEventListener("click",closeSheet);
+}
+function confirmLeave(){
+  openSheet(`<h3 id="shTitle">الخروج من ورقة العمل؟</h3><p style="margin:0">إجاباتك محفوظة، والوقت يستمر. يمكنك العودة إلى ورقة العمل من القائمة.</p><div class="actions"><button type="button" class="btn" id="lvMenu">إلى القائمة</button><button type="button" class="btn primary" id="lvStay">أكمل ورقة العمل</button></div>`,"#lvStay");
+  $("#lvStay").addEventListener("click",closeSheet);
+  $("#lvMenu").addEventListener("click",()=>{closeSheet();S.paused=true;save();showMenuQuizOpen()});
+}
+function showMenuQuizOpen(){S.pending={quiz:S.quiz,qi:S.qi,answers:S.answers,startedAt:S.startedAt,hinted:S.hinted};S.mode=null;showMenu()}
+
+/* =========================================================
+   Quiz: open book, 15 minutes, no marking until it is handed in.
+   7 quick objective questions + 3 find-the-angle questions = 10
+   ========================================================= */
+const TF=[
+  {t:"def",s:"شبه المنحرف شكل رباعي فيه ضلعان متوازيان.",a:true,why:"هذا تعريف شبه المنحرف: الضلعان المتوازيان هما القاعدتان.",tip:"تذكّر أول ما ضغطتَ عليه في التذكير: الضلعين المتوازيين في البوابة."},
+  {t:"axis",s:"لشبه المنحرف متساوي الساقين محور تماثل واحد فقط.",a:true,why:"محوره الوحيد هو الخط الواصل بين منتصفي القاعدتين.",tip:"تخيّل أنك تطوي البوابة: بكم طريقة ينطبق نصفاها؟"},
+  {t:"base",s:"في شبه المنحرف متساوي الساقين تكون زاويتا القاعدة متساويتين.",a:true,why:"زاويتا كل قاعدة متساويتان في متساوي الساقين.",tip:"تذكّر ما رأيته حين سحبت رأس متساوي الساقين: ما الذي بقي متساويًا عند كل قاعدة؟"},
+  {t:"rcount",s:"في شبه المنحرف قائم الزاوية ثلاث زوايا قائمة.",a:false,why:"فيه زاويتان قائمتان فقط. لو كانت ثلاثًا لكانت الرابعة ٩٠° وصار الشكل مستطيلًا.",tip:"إذا كانت ثلاث زوايا قائمة، فكم تكون الرابعة؟ وما اسم الشكل عندها؟"},
+  {t:"rsum",s:"في شبه المنحرف قائم الزاوية مجموع الزاويتين غير القائمتين ١٨٠°.",a:true,why:"٣٦٠ − (٩٠ + ٩٠) = ١٨٠°.",tip:"ابدأ من ٣٦٠° واطرح الزاويتين القائمتين."},
+  {t:"legs",s:"الساقان في كل شبه منحرف متساويتان.",a:false,why:"الساقان متساويتان في شبه المنحرف متساوي الساقين فقط.",tip:"هل دخلت كل البوابات التي فرزتها في سلّة متساوي الساقين؟"},
+  {t:"sum360",s:"مجموع قياسات زوايا شبه المنحرف ٣٦٠°.",a:true,why:"شبه المنحرف شكل رباعي، ومجموع زوايا أي رباعي ٣٦٠°.",tip:"شبه المنحرف شكل رباعي. كم مجموع زوايا أي رباعي؟"},
+  {t:"sameleg",s:"في شبه المنحرف متساوي الساقين، الزاويتان على الساق نفسها متساويتان.",a:false,why:"الزاويتان على الساق نفسها مجموعهما ١٨٠°، والمتساويتان هما زاويتا القاعدة.",tip:"انظر إلى طرفي الساق الواحدة: زاوية حادة وزاوية منفرجة."},
+  {t:"raxis",s:"لشبه المنحرف قائم الزاوية محور تماثل.",a:false,why:"لا يوجد له محور تماثل، لأن ساقيه مختلفتان: واحدة واقفة والأخرى مائلة.",tip:"اطوِ بوابة الجدار في ذهنك: هل تنطبق الساق الواقفة على الساق المائلة؟"}
+];
+const MC=[
+  {t:"def",s:"الضلعان المتوازيان في شبه المنحرف يُسمّيان:",o:["القاعدتين","الساقين","القطرين","الارتفاعين"],a:0,why:"الضلعان المتوازيان هما القاعدتان، والضلعان غير المتوازيين هما الساقان.",tip:"تذكّر الضلعين الملوّنين بالأزرق في بوابة هندوس الأولى، وماذا سمّيناهما."},
+  {t:"axis",s:"عدد محاور التماثل في شبه المنحرف متساوي الساقين:",o:["محور واحد","محوران","أربعة محاور","لا يوجد محور"],a:0,why:"له محور تماثل واحد فقط يمر بمنتصفي القاعدتين.",tip:"تخيّل طيّ الشكل: هل ينطبق نصفاه إذا طويته أفقيًا؟"},
+  {t:"rsum",s:"في شبه المنحرف قائم الزاوية، الزاويتان غير القائمتين:",o:["مجموعهما ١٨٠°","متساويتان","مجموعهما ٩٠°","قائمتان أيضًا"],a:0,why:"مجموعهما ١٨٠°، وتكون إحداهما حادة والأخرى منفرجة.",tip:"ابدأ من ٣٦٠° واطرح الزاويتين القائمتين."},
+  {t:"base",s:"في شبه المنحرف متساوي الساقين ∠ب = ٦٥°، وهي إحدى زاويتي القاعدة. كم الزاوية الأخرى عند القاعدة نفسها ∠ج؟",o:["٦٥°","١١٥°","٢٥°","٩٠°"],a:0,why:"زاويتا القاعدة متساويتان: ∠ج = ∠ب = ٦٥°.",tip:"ماذا تعرف عن زاويتي القاعدة في متساوي الساقين؟"},
+  {t:"legs",s:"الخاصية التي تميّز شبه المنحرف متساوي الساقين:",o:["ساقاه متساويتان","قاعدتاه متساويتان","كل زواياه قائمة","ليس فيه أضلاع متوازية"],a:0,why:"ساقاه متساويتان، أما القاعدتان فطولهما مختلف.",tip:"اسم الشكل نفسه يدلّك على الخاصية."}
+];
+MC.push(
+  {t:"sum360",s:"مجموع قياسات زوايا شبه المنحرف:",o:["٣٦٠°","١٨٠°","٩٠°","٢٧٠°"],a:0,why:"شبه المنحرف شكل رباعي، ومجموع زوايا أي رباعي ٣٦٠°.",tip:"شبه المنحرف شكل رباعي. كم مجموع زوايا أي رباعي؟"},
+  {t:"rcount",s:"عدد الزوايا القائمة في شبه المنحرف قائم الزاوية:",o:["زاويتان","زاوية واحدة","ثلاث زوايا","أربع زوايا"],a:0,why:"فيه زاويتان قائمتان عند الساق العمودية على القاعدتين.",tip:"انظر إلى طرفي الساق الواقفة العمودية على القاعدتين."}
+);
+const PIC=[
+  {t:"def",s:"أيّ هذه الأشكال شبه منحرف؟",o:["flip","quad","tri","kite"],a:0,tip:"ابحث عن الشكل الرباعي الذي فيه ضلعان متوازيان، حتى لو كان مقلوبًا."},
+  {t:"legs",s:"أيّ هذه الأشكال شبه منحرف متساوي الساقين؟",o:["iso","right","scal","kite"],a:0,tip:"ابحث عن الشكل المتماثل الذي ساقاه بالطول نفسه."},
+  {t:"rcount",s:"أيّ هذه الأشكال شبه منحرف قائم الزاوية؟",o:["right","iso","scal","kite"],a:0,tip:"ابحث عن الشكل الذي فيه ساق واقفة وعلامتا زاوية قائمة."}
+];
+/* three find-the-angle questions, one of each kind; numbers are checked at start-up */
+function angleQs(){
+  const q=[];
+  const b1=pick([50,55,65,70,75,80]);
+  q.push({kind:"angle",type:"iso",th:b1,given:{B:b1},find:"A",ans:180-b1,lead:`في شبه المنحرف متساوي الساقين أ ب ج د: ∠ب = ${dg(b1)}.`,
+    steps:[`∠أ و∠ب على الساق نفسها، فمجموعهما ١٨٠°`,`∠أ = ١٨٠ − ${ar(b1)} = ${dg(180-b1)}`],tip:"في متساوي الساقين: الزاويتان على الساق نفسها مجموعهما ١٨٠°."});
+  const acute=pick([40,50,55,60,65,70]),dir=Math.random()<.5;
+  q.push(dir?{kind:"angle",type:"right",th:acute,given:{C:acute},find:"D",ans:180-acute,lead:`في شبه المنحرف قائم الزاوية أ ب ج د: ∠أ = ∠ب = ٩٠°، و∠ج = ${dg(acute)}.`,
+      steps:[`الزاويتان غير القائمتين مجموعهما ١٨٠°`,`∠د = ١٨٠ − ${ar(acute)} = ${dg(180-acute)}`],tip:"في قائم الزاوية: الزاويتان غير القائمتين مجموعهما ١٨٠°."}
+    :{kind:"angle",type:"right",th:acute,given:{D:180-acute},find:"C",ans:acute,lead:`في شبه المنحرف قائم الزاوية أ ب ج د: ∠أ = ∠ب = ٩٠°، و∠د = ${dg(180-acute)}.`,
+      steps:[`الزاويتان غير القائمتين مجموعهما ١٨٠°`,`∠ج = ١٨٠ − ${ar(180-acute)} = ${dg(acute)}`],tip:"في قائم الزاوية: الزاويتان غير القائمتين مجموعهما ١٨٠°."});
+  const t3=pick([100,105,110,115,120,125]),b3=180-t3;
+  q.push({kind:"angle",type:"iso",th:b3,given:{A:t3},find:"C",ans:b3,lead:`في شبه المنحرف متساوي الساقين أ ب ج د: ∠أ = ${dg(t3)}.`,
+    steps:[`∠ب = ١٨٠ − ${ar(t3)} = ${dg(b3)} (على الساق نفسها مع ∠أ)`,`∠ج = ∠ب = ${dg(b3)} (زاويتا القاعدة متساويتان)`],tip:"سؤال بخطوتين: ابدأ بالزاوية ب، فهي على الساق نفسها مع ∠أ، ثم تذكّر أن زاويتي القاعدة متساويتان."});
+  return q;
+}
+/* every quick question tests a different idea, and none repeats what the three angle questions test */
+const ANGLE_TOPICS=["rsum","sameleg","legs","diag"];
+/* two length questions: a leg, and a diagonal, in an isosceles trapezoid */
+function lenQs(){
+  const L=pick([5,6,7,8,9,11]),D=pick([9,10,12,13,14,15]),th1=pick([60,65,70,75]),th2=pick([55,60,65,70]);
+  const which=Math.random()<.5;
+  return [
+    {kind:"len",t:"legs",type:"iso",th:th1,known:which?"AB":"CD",find:which?"CD":"AB",ans:L,
+      lead:`في شبه المنحرف متساوي الساقين أ ب ج د: ${which?"أ ب":"ج د"} = ${cm(L)}.`,ask:which?"ج د":"أ ب",
+      steps:[`الساقان في شبه المنحرف متساوي الساقين متساويتان`,`${which?"ج د = أ ب":"أ ب = ج د"} = ${cm(L)}`],
+      tip:"ما الذي تعرفه عن ساقَي شبه المنحرف متساوي الساقين؟"},
+    {kind:"len",t:"diag",type:"iso",th:th2,known:which?"BD":"AC",find:which?"AC":"BD",ans:D,diag:true,
+      lead:`في شبه المنحرف متساوي الساقين أ ب ج د: القطر ${which?"ب د":"أ ج"} = ${cm(D)}.`,ask:which?"أ ج":"ب د",
+      steps:[`القطران في شبه المنحرف متساوي الساقين متساويان`,`${which?"أ ج = ب د":"ب د = أ ج"} = ${cm(D)}`],
+      tip:"تذكّر بطاقة «القطران» في التذكير: ماذا لاحظت على طوليهما؟"}
+  ];
+}
+function buildQuiz(){
+  for(let n=0;n<500;n++){
+    const used=new Set(ANGLE_TOPICS);
+    const p=pick(PIC.filter(x=>!used.has(x.t)));used.add(p.t);
+    const mc=shuffle(MC).filter(x=>!used.has(x.t)).slice(0,3);mc.forEach(x=>used.add(x.t));
+    const tf=shuffle(TF).filter(x=>!used.has(x.t)).slice(0,1);
+    if(mc.length<3||tf.length<1)continue;
+    const quick=tf.map(x=>Object.assign({kind:"tf"},x)).concat(mc.map(x=>Object.assign({kind:"mc",ord:shuffle([0,1,2,3])},x)),[Object.assign({kind:"pic"},p,{ord:shuffle([0,1,2,3])})]);
+    return shuffle(quick).concat(lenQs(),angleQs());
+  }
+}
+const KIND={tf:"صح أم خطأ",mc:"اختر الإجابة",pic:"اختر الشكل",len:"أوجد الطول",angle:"أوجد الزاوية"};
+const answered=i=>{const a=S.answers[i];return a!==null&&a!==undefined&&a!==""};
+
+let timerId=null;
+function stopTimer(){clearInterval(timerId);timerId=null}
+function left(){return QUIZ_SECS-(Date.now()-S.startedAt)/1000}
+function tick(){
+  const l=left();
+  $("#timerTxt").textContent=clock(l);
+  $("#timerPill").classList.toggle("low",l<=120);
+  $("#timerPill").setAttribute("aria-label","الوقت المتبقي "+clock(l));
+  if(l<=60&&l>59)bq("بقيت دقيقة واحدة. راجع إجاباتك ثم سلّم ورقة العمل.","tip");
+  if(l<=0){stopTimer();S.timeUp=true;submitQuiz()}
+}
+function startQuiz(resume){
+  const lock=getLock();
+  if(lock&&!resume){showLocked(lock);return}
+  S.mode="quiz";S.submitted=false;S.timeUp=false;S.sent=false;S.paused=false;
+  if(resume){S.quiz=resume.quiz;S.qi=resume.qi||0;S.answers=resume.answers;S.startedAt=resume.startedAt;S.hinted=resume.hinted||{}}
+  else if(S.pending){const p=S.pending;S.quiz=p.quiz;S.qi=p.qi;S.answers=p.answers;S.startedAt=p.startedAt;S.hinted=p.hinted||{}}
+  else{S.quiz=buildQuiz();S.qi=0;S.answers=S.quiz.map(()=>null);S.startedAt=Date.now();S.hinted={}}
+  S.pending=null;
+  $("#menu").hidden=true;$("#final").hidden=true;$("#game").hidden=false;$("#timerPill").hidden=false;$("#stepper").hidden=true;setHintLabel();
+  $("#roundBar").innerHTML="";
+  if(!$("#qnavWrap")){const w=document.createElement("div");w.id="qnavWrap";w.innerHTML=`<nav class="qnav" id="qnav" aria-label="أسئلة ورقة العمل"></nav>`;$("#stage").before(w)}
+  stopTimer();tick();if(left()<=0)return;
+  timerId=setInterval(tick,1000);
+  save();
+  showQ();
+  bq(resume?`أهلًا بعودتك يا ${esc(S.name)}! إجاباتك محفوظة، والوقت مستمر.`:`بالتوفيق يا ${esc(S.name)}! ورقة العمل بكتاب مفتوح: تظهر النتيجة بعد التسليم، ويمكنك فتح الخلاصة في أي وقت. ولك ثلاثة تلميحات مني في ورقة العمل كلها.`);
+}
+function renderNav(){
+  $("#qnav").innerHTML=S.quiz.map((q,i)=>`<button type="button" class="${answered(i)?"ans":""}${i===S.qi?" now":""}" data-i="${i}" aria-label="السؤال ${ar(i+1)}${answered(i)?"، أُجيب":""}"${i===S.qi?' aria-current="true"':""}>${ar(i+1)}</button>`).join("");
+  $$("#qnav button").forEach(b=>b.addEventListener("click",()=>{S.qi=+b.dataset.i;save();showQ()}));
+}
+function showQ(){
+  const q=S.quiz[S.qi];
+  $("#roundLabel").textContent=`السؤال ${ar(S.qi+1)} من ${ar(S.quiz.length)}`;
+  $("#roundTitle").textContent=KIND[q.kind];
+  renderNav();setHintLabel();
+  if(S.hinted&&S.hinted[S.qi])quizHintText();else bq(pick(["اقرأ السؤال بهدوء، والخلاصة مفتوحة لك في أي وقت.","خذ وقتك في هذا السؤال.","يمكنك الرجوع إلى أي سؤال قبل التسليم."]));
+  ({tf:qTF,mc:qMC,pic:qPIC,len:qLen,angle:qAngle})[q.kind](q,S.answers[S.qi]);
+  const last=S.qi===S.quiz.length-1;
+  $("#stage").insertAdjacentHTML("beforeend",`<div class="qfoot"><button type="button" class="btn" id="qPrev"${S.qi?"":" disabled"}>السابق</button><span class="saved" id="savedNote" aria-live="polite"></span><div class="actions">${last?"":`<button type="button" class="btn" id="qNext">التالي</button>`}<button type="button" class="btn${last?" primary":""}" id="qSubmit">سلّم ورقة العمل</button></div></div>`);
+  $("#qPrev").addEventListener("click",()=>{if(S.qi){S.qi--;save();showQ()}});
+  if(!last)$("#qNext").addEventListener("click",()=>{S.qi++;save();showQ()});
+  $("#qSubmit").addEventListener("click",askSubmit);
+  T.from("#stage > *",{y:12,autoAlpha:0,stagger:.05,duration:.35});
+  view($(".rhead"),"top");
+}
+function setAns(v){S.answers[S.qi]=v;save();renderNav()}
+function qTF(q,a){
+  $("#stage").innerHTML=`
+    <p class="stmt">${q.s}</p>
+    <div class="opts" id="opts" role="radiogroup" style="margin-top:14px"><button type="button" class="tile tf" role="radio" data-v="1">صح ✓</button><button type="button" class="tile tf" role="radio" data-v="0">خطأ ✗</button></div>`;
+  const mark=()=>$$("#opts .tile").forEach(x=>{const on=a!==null&&(x.dataset.v==="1")===a;x.classList.toggle("chosen",on);x.setAttribute("aria-checked",on)});mark();
+  $$("#opts .tile").forEach(t=>t.addEventListener("click",()=>{a=t.dataset.v==="1";setAns(a);mark();sfx.tap()}));
+}
+function qMC(q,a){
+  $("#stage").innerHTML=`
+    <p class="stmt">${q.s}</p>
+    <div class="opts col" id="opts" role="radiogroup" style="margin-top:14px">${q.ord.map(i=>`<button type="button" class="tile" role="radio" data-i="${i}">${q.o[i]}</button>`).join("")}</div>`;
+  const mark=()=>$$("#opts .tile").forEach(x=>{const on=a!==null&&+x.dataset.i===a;x.classList.toggle("chosen",on);x.setAttribute("aria-checked",on)});mark();
+  $$("#opts .tile").forEach(t=>t.addEventListener("click",()=>{a=+t.dataset.i;setAns(a);mark();sfx.tap()}));
+}
+function qPIC(q,a){
+  $("#stage").innerHTML=`
+    <p class="stmt">${q.s}</p>
+    <div class="opts pics" style="margin-top:14px" id="opts" role="radiogroup">${q.ord.map((i,n)=>`<button type="button" class="tile pic" role="radio" data-i="${i}" aria-label="الشكل ${ar(n+1)}">${shapeSVG(q.o[i])}</button>`).join("")}</div>`;
+  const mark=()=>$$("#opts .tile").forEach(x=>{const on=a!==null&&+x.dataset.i===a;x.classList.toggle("chosen",on);x.setAttribute("aria-checked",on)});mark();
+  $$("#opts .tile").forEach(t=>t.addEventListener("click",()=>{a=+t.dataset.i;setAns(a);mark();sfx.tap()}));
+}
+function angFig(q,solved){
+  const ang={};
+  if(q.type==="right"){ang.A={sq:1,k:"k3",t:"٩٠°"};ang.B={sq:1,k:"k3",t:"٩٠°"}}
+  Object.keys(q.given).forEach(v=>{ang[v]={k:"k1",t:dg(q.given[v])}});
+  if(solved&&q.type==="iso"&&q.find==="C")ang.B={k:"k2",t:dg(q.ans)};
+  ang[q.find]=solved?{k:"k2",t:dg(q.ans)}:{k:"kq",t:"؟"};
+  return trap({type:q.type,th:q.th,par:true,legs:q.type==="iso",ang,aria:"شبه منحرف عليه الزوايا المعلومة والمجهولة"});
+}
+function qAngle(q,a){
+  $("#stage").innerHTML=`
+    <div class="stage two">
+      <div class="fig" id="qFig">${angFig(q,false)}</div>
+      <div class="side">
+        <p class="stmt" style="font-size:19px">${q.lead} أوجد ∠${LET[q.find]}.<small class="note" style="display:block;margin-top:4px">أ د ∥ ب ج</small></p>
+        <div class="answer" id="ansWrap">
+          <div class="ans-eq"><span>∠${LET[q.find]} =</span><div class="ans-box empty" id="ansBox" aria-live="polite">؟</div><span>°</span></div>
+          <div class="pad" dir="ltr" id="ansPad" role="group" aria-label="لوحة الأرقام">${[1,2,3,4,5,6,7,8,9].map(d=>`<button type="button" class="key" data-k="${d}">${ar(d)}</button>`).join("")}<button type="button" class="key fn" data-k="del">حذف</button><button type="button" class="key" data-k="0">٠</button><button type="button" class="key go" data-k="ok">احفظ</button></div>
+        </div>
+      </div>
+    </div>`;
+  S.ans=a||"";paintAns();
+  $$("#ansPad .key").forEach(k=>k.addEventListener("click",()=>press(k.dataset.k)));
+}
+function lenFig(q,solved){
+  const sides={};sides[q.known]={k:"k1",t:cm(q.ans)};sides[q.find]=solved?{k:"k2",t:cm(q.ans)}:{k:"kq",t:"؟"};
+  return trap({type:"iso",th:q.th,par:true,legs:true,diag:!!q.diag,sides,aria:"شبه منحرف متساوي الساقين عليه الطول المعلوم والمجهول"});
+}
+function qLen(q,a){
+  $("#stage").innerHTML=`
+    <div class="stage two">
+      <div class="fig" id="qFig">${lenFig(q,false)}</div>
+      <div class="side">
+        <p class="stmt" style="font-size:19px">${q.lead} كم طول ${q.ask}؟<small class="note" style="display:block;margin-top:4px">أ د ∥ ب ج</small></p>
+        <div class="answer" id="ansWrap">
+          <div class="ans-eq"><span>${q.ask} =</span><div class="ans-box empty" id="ansBox" aria-live="polite">؟</div><span>سم</span></div>
+          <div class="pad" dir="ltr" id="ansPad" role="group" aria-label="لوحة الأرقام">${[1,2,3,4,5,6,7,8,9].map(d=>`<button type="button" class="key" data-k="${d}">${ar(d)}</button>`).join("")}<button type="button" class="key fn" data-k="del">حذف</button><button type="button" class="key" data-k="0">٠</button><button type="button" class="key go" data-k="ok">احفظ</button></div>
+        </div>
+      </div>
+    </div>`;
+  S.ans=a||"";paintAns();
+  $$("#ansPad .key").forEach(k=>k.addEventListener("click",()=>press(k.dataset.k)));
+}
+function paintAns(){const box=$("#ansBox");if(!box)return;box.textContent=S.ans?ar(S.ans):"؟";box.classList.toggle("empty",!S.ans)}
+function press(k){
+  const q=S.quiz[S.qi];if(!q||(q.kind!=="angle"&&q.kind!=="len")||S.submitted)return;
+  if(k==="del")S.ans=S.ans.slice(0,-1);
+  else if(k==="ok"){
+    if(!S.ans){shake($("#ansBox"));return}
+    setAns(S.ans);pop($("#ansBox"));
+    if(S.qi<S.quiz.length-1){S.qi++;save();showQ()}
+    return;
+  }
+  else if(S.ans.length<3)S.ans=(S.ans==="0"?"":S.ans)+k;
+  paintAns();setAns(S.ans);sfx.tap();
+}
+function askSubmit(){
+  const miss=S.quiz.map((_,i)=>i).filter(i=>!answered(i));
+  openSheet(`<h3 id="shTitle">تسليم ورقة العمل؟</h3>
+    <p style="margin:0">${miss.length?`لم تُجب عن ${miss.length===1?"سؤال واحد":miss.length===2?"سؤالين":ar(miss.length)+(miss.length<=10?" أسئلة":" سؤالًا")}: رقم ${miss.map(i=>ar(i+1)).join("، ")}.`:"أجبت عن كل الأسئلة."} بعد التسليم لا يمكن تغيير الإجابات.</p>
+    <div class="actions"><button type="button" class="btn" id="sbBack">رجوع</button><button type="button" class="btn primary" id="sbGo">سلّم الآن</button></div>`,"#sbBack");
+  $("#sbBack").addEventListener("click",closeSheet);
+  $("#sbGo").addEventListener("click",()=>{closeSheet();submitQuiz()});
+}
+function isRight(q,a){
+  if(a===null||a===undefined||a==="")return false;
+  if(q.kind==="tf")return a===q.a;
+  if(q.kind==="angle"||q.kind==="len")return +a===q.ans;
+  return a===q.a;
+}
+function submitQuiz(){
+  if(S.submitted)return;
+  stopTimer();S.submitted=true;setHintLabel();
+  const took=Math.min(QUIZ_SECS,Math.round((Date.now()-S.startedAt)/1000));
+  S.results=S.quiz.map((q,i)=>{const ok=isRight(q,S.answers[i]);return {kind:q.kind,ok,stars:ok?3:0}});
+  S.score=S.results.filter(r=>r.ok).length;S.took=took;
+  addHonor(S.name,S.score,took);
+  setLock({name:S.name,score:S.score,took,timeUp:S.timeUp,at:Date.now(),quiz:S.quiz,answers:S.answers});
+  showFinal();
+}
+
+/* ---------- send results to أ. ريم's sheet ---------- */
+const RESULTS_URL='https://script.google.com/macros/s/AKfycbwIf73Anels_eRdBxNrn2VBsQ8VsSAadfW29H1EbreUQEgzvwQmMv1V4ybQhjs11hs9Sw/exec'; // فارغ = لا يُرسل شيء
+const GAME_TITLE='خواص شبه المنحرف';
+const RQ_KEY='reemResults:'+location.pathname;
+function rqLoad(){try{return JSON.parse(localStorage.getItem(RQ_KEY))||[]}catch(e){return []}}
+function rqSave(q){try{localStorage.setItem(RQ_KEY,JSON.stringify(q.slice(-30)))}catch(e){}}
+let rqBusy=false;
+async function flushResults(){
+  if(!RESULTS_URL||rqBusy||navigator.onLine===false)return;
+  rqBusy=true;
+  try{
+    let q=rqLoad();
+    while(q.length){
+      const item=q[0];
+      try{await fetch(RESULTS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(item)})}
+      catch(e){break}
+      q=rqLoad().filter(x=>x.id!==item.id);rqSave(q);
+    }
+  }finally{rqBusy=false}
+}
+/* one round per question: ٣ for a right answer, ٠ otherwise, so the sheet's total ÷ ٣ = the mark out of ١٠ */
+function sendResults(windowTitle){
+  if(!RESULTS_URL||S.sent)return;
+  S.sent=true;
+  const q=rqLoad();
+  q.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),at:new Date().toISOString(),
+    name:S.name.trim().slice(0,40),game:GAME_TITLE,window:windowTitle,rounds:S.results.map(r=>r.stars)});
+  rqSave(q);flushResults();
+}
+window.addEventListener('online',flushResults);
+flushResults();
+
+/* ---------- honour board (kept on this device) ---------- */
+const HB_KEY="trapHonor:"+location.pathname;
+function honorList(){try{return JSON.parse(localStorage.getItem(HB_KEY))||[]}catch(e){return []}}
+function addHonor(name,score,took){
+  const at=Date.now(),l=honorList();l.push({name:name.slice(0,20),score,took,at});
+  l.sort((a,b)=>b.score-a.score||a.took-b.took||a.at-b.at);
+  S.hbAt=at;
+  try{localStorage.setItem(HB_KEY,JSON.stringify(l.slice(0,10)))}catch(e){}
+}
+function honorHTML(l){
+  const mm=t=>clock(t);
+  return `<section class="honor" aria-labelledby="hbT"><h3 id="hbT"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0z" fill="#ffd84a" stroke="#1b2a57" stroke-width="1.6"/><path d="M7 5H4v1a3 3 0 0 0 3 3M17 5h3v1a3 3 0 0 1-3 3" fill="none" stroke="#1b2a57" stroke-width="1.6"/><path d="M12 12v4M8 20h8l-1-4H9z" fill="#ffd84a" stroke="#1b2a57" stroke-width="1.6" stroke-linejoin="round"/></svg>لوحة الشرف</h3>
+    <p class="note" style="margin:0">أعلى الدرجات على هذا الجهاز، وعند التساوي يتقدّم الأسرع.</p>
+    <ol>${l.map((x,i)=>`<li class="${x.at===S.hbAt?"me":""}"><span class="rk">${ar(i+1)}</span><span>${esc(x.name)}</span><span class="sc">${ar(x.score)} <small style="font-size:13px;color:var(--soft)">من ${ar(10)}</small></span><span class="tm" dir="ltr">${mm(x.took)}</span></li>`).join("")}</ol></section>`;
+}
+
+/* ---------- certificate + review ---------- */
+function ansText(q,a){
+  if(a===null||a===undefined||a==="")return "لم تُجب";
+  if(q.kind==="tf")return a?"صح":"خطأ";
+  if(q.kind==="mc")return q.o[a];
+  if(q.kind==="pic")return SH[q.o[a]].name;
+  if(q.kind==="len")return cm(a);
+  return dg(a);
+}
+function rightText(q){return q.kind==="tf"?(q.a?"صح":"خطأ"):q.kind==="mc"?q.o[q.a]:q.kind==="pic"?SH[q.o[q.a]].name:q.kind==="len"?cm(q.ans):dg(q.ans)}
+function showLocked(L){
+  S.mode="done";S.submitted=true;S.name=S.name||L.name;S.quiz=L.quiz;S.answers=L.answers;S.score=L.score;S.took=L.took;S.timeUp=!!L.timeUp;
+  S.results=S.quiz.map((q,i)=>{const ok=isRight(q,S.answers[i]);return {kind:q.kind,ok,stars:ok?3:0}});
+  S.hbAt=L.at;
+  showFinal(true);
+}
+function showFinal(again){
+  const max=S.quiz.length,sc=S.score,ratio=sc/max;
+  const msg=ratio>=.9?"إتقان رائع لخواص شبه المنحرف!":ratio>=.7?"أداء رائع، والتقدم مستمر!":ratio>=.5?"بداية جيدة! راجع التذكير السريع ثم جرّب مرة أخرى.":"راجع التذكير السريع مع هندوس، ثم أعد حلّ ورقة العمل، وستتحسن نتيجتك.";
+  $("#game").hidden=true;$("#menu").hidden=true;$("#timerPill").hidden=true;$("#qnavWrap")&&$("#qnavWrap").remove();
+  const review=S.quiz.map((q,i)=>{
+    const ok=S.results[i].ok,a=S.answers[i];
+    const qtext=q.kind==="angle"?`${q.lead} أوجد ∠${LET[q.find]}.`:q.kind==="len"?`${q.lead} كم طول ${q.ask}؟`:q.s;
+    const why=q.kind==="angle"||q.kind==="len"?q.steps.join("، إذن "):q.kind==="pic"?SH[q.o[q.a]].why||"":q.why;
+    return `<div class="rv ${ok?"y":"n"}"><div class="top"><span class="mk ${ok?"y":"n"}">${ok?"✓":"✗"}</span><span>السؤال ${ar(i+1)} · ${KIND[q.kind]}</span>${q.kind==="pic"?`<svg class="mini" viewBox="0 0 100 80" aria-hidden="true"><polygon class="poly" points="${SH[q.o[q.a]].p}"/></svg>`:""}</div>
+      <p class="q">${qtext}</p>
+      <p class="a"><span>إجابتك: <b>${ansText(q,a)}</b></span>${ok?"":`<span>الإجابة الصحيحة: <b>${rightText(q)}</b></span>`}</p>
+      ${why?`<p class="why">${why}</p>`:""}</div>`;
+  }).join("");
+  $("#final").innerHTML=`
+    <div class="cert">
+      <span class="note">${again?"سُلّمت ورقة العمل هذه من قبل على هذا الجهاز":"شهادة إتمام · خواص شبه المنحرف"}${S.timeUp?" · انتهى الوقت وسُلّمت ورقة العمل تلقائيًا":""}</span>
+      <div style="width:120px;justify-self:center">${tpl("mascotTpl")}</div>
+      <h2 style="font-size:30px">أتممت ورقة عمل بوابات هندوس</h2>
+      <div class="student">${esc(again?getLock().name:S.name)}</div>
+      <div class="score">${ar(sc)} <small>من ${ar(max)}</small></div>
+      <p style="margin:0">${msg}<br><span class="note">الوقت: ${dur(S.took||0)}</span></p>
+      ${again?`<p class="note" style="margin:0">تُسلَّم ورقة العمل مرة واحدة من كل جهاز. يمكنك مراجعة إجاباتك أدناه، والتدرّب في التذكير السريع متى شئت.</p>`:""}<div class="actions" style="justify-content:center"><button type="button" class="btn primary" id="again">التذكير السريع</button><button type="button" class="btn" id="toMenu">القائمة</button></div>
+    </div>
+    <div style="display:grid;gap:14px;margin-top:18px">
+      ${honorHTML(honorList())}
+      <section class="card"><div class="ptitle"><span class="sym" style="--c:var(--c2)">✓</span><div><h3>مراجعة الإجابات</h3><p>قارن إجابتك بالإجابة الصحيحة، واقرأ السبب.</p></div></div><div class="review">${review}</div></section>
+    </div>`;
+  $("#final").hidden=false;window.scrollTo({top:0});
+  if(again){bq(`سلّمتَ ورقة العمل هذه من قبل، ودرجتك ${ar(sc)} من ${ar(max)}. راجع إجاباتك أو تدرّب في التذكير السريع.`);S.hintFn=null;
+    $("#again").addEventListener("click",()=>startRem());$("#toMenu").addEventListener("click",()=>{S.mode=null;showMenu()});return}
+  sfx.win();
+  bq(`مبروك يا ${esc(S.name)}! ${msg} انزل لترى مراجعة إجاباتك.`);S.hintFn=()=>"اقرأ مراجعة الإجابات أسفل الشهادة، ثم جرّب التذكير مرة أخرى للأسئلة التي أخطأت فيها.";
+  sendResults("ورقة العمل");
+  clearSave();
+  if(live()){G.timeline().from(".cert",{y:-60,autoAlpha:0,duration:.8,ease:"bounce.out"}).from(".cert .student",{scale:.7,autoAlpha:0,duration:.5,ease:"back.out(1.6)"},"-=.2").from(".cert .score",{scale:.6,autoAlpha:0,duration:.4,ease:"back.out(2)"},"-=.2")}
+  burst($(".cert .student"));
+  $("#again").addEventListener("click",()=>startRem());
+  $("#toMenu").addEventListener("click",()=>{S.mode=null;showMenu()});
+}
+
+/* ---------- keyboard for the number pad ---------- */
+document.addEventListener("keydown",e=>{
+  if(!$("#overlay").hidden||!$("#sheet").hidden||e.target.tagName==="INPUT")return;
+  if(!$("#ansPad")||S.submitted)return;
+  const ai=AR.indexOf(e.key);
+  const k=/^[0-9]$/.test(e.key)?e.key:ai>=0?String(ai):e.key==="Backspace"?"del":e.key==="Enter"&&!e.target.closest("button")?"ok":null;
+  if(k==null)return;press(k);e.preventDefault();
+});
+
+/* ---------- maths symbols on the band ---------- */
+[["∥",3,8,58],["°",20,60,44],["∠",42,12,34],["١٨٠",56,62,30],["⊥",74,6,36],["٣٦٠",88,52,24],["٩٠",34,74,26],["=",92,10,26]]
+  .forEach(s=>{const e=document.createElement("span");e.className="fsym";e.setAttribute("aria-hidden","true");e.textContent=s[0];e.style.left=s[1]+"%";e.style.top=s[2]+"%";e.style.fontSize=s[3]+"px";$("#hero").prepend(e)});
+T.from(".fsym",{y:16,autoAlpha:0,stagger:.05,duration:.6});
+
+/* ---------- self-check of the angle questions (console only) ---------- */
+for(let i=0;i<30;i++)angleQs().forEach(q=>{const A=angs(q.type,q.th);if(A[q.find]!==q.ans)console.warn("angle mismatch",q);Object.keys(q.given).forEach(v=>{if(A[v]!==q.given[v])console.warn("given mismatch",q)})});
+
+/* ---------- start: offer to continue a saved game ---------- */
+const saved=loadSave();
+$("#resGo").addEventListener("click",()=>{
+  const d=saved;S.name=d.name;setWho();
+  closeWelcome(()=>{
+    if(d.mode==="quiz"&&d.quiz){
+      if(QUIZ_SECS-(Date.now()-d.startedAt)/1000<=0){S.mode="quiz";S.quiz=d.quiz;S.answers=d.answers;S.startedAt=d.startedAt;S.timeUp=true;submitQuiz()}
+      else startQuiz(d);
+    }else{
+      S.pending=d.pending||null;
+      if(d.mode==="rem"){S.r=Object.assign(freshR(),d.r||{});startRem(d.step||0,true)}
+      else showMenu();
+    }
+  });
+});
+$("#resNew").addEventListener("click",()=>{
+  clearSave();S.name="";setWho();
+  $("#resume").hidden=true;$("#wForm").hidden=false;$("#wTitle").textContent="أهلًا بك في بوابات هندوس!";
+  $("#wSub").textContent="أنا الروبوت المهندس هندوس، أصمّم بوابات على شكل شبه منحرف وأقيس زواياها بذراعيّ. هيا نتذكر خواصه معًا!";
+  $("#wName").value="";setTimeout(()=>$("#wName").focus(),50);
+});
+setWho();
+showMenu();
+openWelcome(true,saved);
+})();
+</script>
+</body>
+</html>
