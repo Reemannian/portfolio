@@ -1176,10 +1176,10 @@ function showQ(){
   if(S.hinted&&S.hinted[S.qi])quizHintText();else bq(pick(["اقرأ السؤال بهدوء، والخلاصة مفتوحة لك في أي وقت.","خذ وقتك في هذا السؤال.","يمكنك الرجوع إلى أي سؤال قبل التسليم."]));
   ({tf:qTF,mc:qMC,pic:qPIC,len:qLen,angle:qAngle})[q.kind](q,S.answers[S.qi]);
   const last=S.qi===S.quiz.length-1;
-  $("#stage").insertAdjacentHTML("beforeend",`<div class="qfoot"><button type="button" class="btn" id="qPrev"${S.qi?"":" disabled"}>السابق</button><span class="saved" id="savedNote" aria-live="polite"></span><div class="actions">${last?"":`<button type="button" class="btn" id="qNext">التالي</button>`}<button type="button" class="btn${last?" primary":""}" id="qSubmit">سلّم ورقة العمل</button></div></div>`);
+  $("#stage").insertAdjacentHTML("beforeend",`<div class="qfoot"><button type="button" class="btn" id="qPrev"${S.qi?"":" disabled"}>السابق</button><span class="saved" id="savedNote" aria-live="polite"></span><div class="actions">${last?`<button type="button" class="btn primary" id="qSubmit">سلّم ورقة العمل</button>`:`<button type="button" class="btn" id="qNext">التالي</button>`}</div></div>`);
   $("#qPrev").addEventListener("click",()=>{if(S.qi){S.qi--;save();showQ()}});
   if(!last)$("#qNext").addEventListener("click",()=>{S.qi++;save();showQ()});
-  $("#qSubmit").addEventListener("click",askSubmit);
+  if(last)$("#qSubmit").addEventListener("click",askSubmit);
   T.from("#stage > *",{y:12,autoAlpha:0,stagger:.05,duration:.35});
   view($(".rhead"),"top");
 }
