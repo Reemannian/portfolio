@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قسمة الكسور العادية</title>
-<meta name="claude:search" content="لعبة تعليمية للصف الخامس عن قسمة الكسور العادية: عدد صحيح على كسر، وكسر على كسر، وكسر على عدد صحيح. تبدأ بحكاية بيتزا وكعكة، ثم قاعدة ثبّت، اضرب، اقلب بقلب متحرك للكسر، ثم أمثلة على الاختصار بشطب الأعداد، ثم ورقة عمل من عشر درجات مع تلميحات وشهادة. بأسلوب دفتر المربعات وروبوت مطبخ مساعد اسمه قسّوم ذراعه قطّاعة بيتزا، مع حفظ تلقائي وتسليم ورقة العمل مرة واحدة لكل جهاز.">
+<meta name="claude:search" content="لعبة تعليمية للصف الخامس عن قسمة الكسور العادية: عدد صحيح على كسر، وكسر على كسر، وكسر على عدد صحيح. تبدأ بحكاية بيتزا وكعكة، ثم قاعدة ثبّت، اضرب، اقلب بقلب متحرك للكسر، ثم أمثلة على الاختصار بشطب الأعداد، ثم ورقة عمل من عشر درجات مع تلميحات وشهادة. بأسلوب دفتر المربعات وروبوت مطبخ مساعد اسمه بطل القسمة ذراعه قطّاعة بيتزا، مع حفظ تلقائي وتسليم ورقة العمل مرة واحدة لكل جهاز.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -245,7 +245,7 @@ p{margin:0}
 
 .foot{text-align:center;color:var(--soft);font-size:14px;margin-top:40px}
 
-/* ---------- helper (Qassoum the kitchen robot) ---------- */
+/* ---------- helper (Division Hero the kitchen robot) ---------- */
 .helper{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 12px 12px;pointer-events:none}
 .helper-in{pointer-events:auto;max-width:748px;margin:0 auto;display:flex;align-items:flex-end;gap:8px}
 .owlw{width:74px;flex:none}
@@ -293,7 +293,7 @@ p{margin:0}
 </head>
 <body>
 
-<!-- Qassoum: an original kitchen robot, drawn for this game; its arm is a round pizza cutter -->
+<!-- Division Hero: an original kitchen robot, drawn for this game; its arm is a round pizza cutter -->
 <template id="owlTpl"><svg class="owl robot" viewBox="0 0 110 112" aria-hidden="true">
 <ellipse cx="50" cy="108" rx="28" ry="3.5" fill="#1b2a57" opacity=".12"/>
 <g class="hat"><path d="M50 22 V13" stroke="#1b2a57" stroke-width="2.4" stroke-linecap="round"/><circle cx="50" cy="10" r="4.6" fill="#ffd84a" stroke="#1b2a57" stroke-width="1.8"/></g>
@@ -374,7 +374,7 @@ p{margin:0}
 <div class="helper" id="helper">
   <div class="helper-in">
     <div class="owlw" id="owlSmall"></div>
-    <div class="bubble" id="bubble"><span id="bubbleTxt" aria-live="polite">أهلًا! أنا الروبوت قسّوم.</span></div>
+    <div class="bubble" id="bubble"><span id="bubbleTxt" aria-live="polite">أهلًا! أنا بطل القسمة.</span></div>
   </div>
 </div>
 
@@ -384,7 +384,7 @@ p{margin:0}
     <form class="modal" id="nameForm" novalidate role="dialog" aria-modal="true" aria-labelledby="wTitle">
       <p class="mhead">مطبخ الكسور</p>
       <h2 id="wTitle">أهلًا بك!</h2>
-      <p>أنا قسّوم، روبوت المطبخ. ذراعي قطّاعة بيتزا تقسم البيتزا والكعك بالتساوي. هيا نتعلم معًا قسمة الكسور!</p>
+      <p>أنا بطل القسمة، روبوت المطبخ. ذراعي قطّاعة بيتزا تقسم البيتزا والكعك بالتساوي. هيا نتعلم معًا قسمة الكسور!</p>
       <div>
         <label for="nameIn">اكتب اسمك</label>
         <input class="text-in" id="nameIn" autocomplete="off" maxlength="24">
@@ -694,7 +694,7 @@ const ART = {
 const MCOL = { 1: "#ffcd56", 2: "var(--pen)", 3: "var(--flip)" };
 const MENU = [
   { id: 1, no: 1, t: "التذكير والأمثلة", s: "حكاية البيتزا، والقاعدة، وسحر الاختصار" },
-  { id: 3, no: 2, t: "ورقة العمل", s: "ورقة عمل من ١٠ درجات، وقسّوم يساعدك ٣ مرات" }
+  { id: 3, no: 2, t: "ورقة العمل", s: "ورقة عمل من ١٠ درجات، وبطل القسمة يساعدك ٣ مرات" }
 ];
 let cur = "menu";
 function showOnly(id) {
@@ -817,7 +817,7 @@ function ruleDemo(host, A, B, opt) {
   return box;
 }
 
-const RULE_HTML = `<div class="rulecard"><p class="rk">وصفة قسّوم لقسمة الكسور</p>
+const RULE_HTML = `<div class="rulecard"><p class="rk">وصفة بطل القسمة للكسور</p>
   <ol class="rsteps"><li style="--vc:var(--keep)"><b>ثبّت</b><span>الكسر الأول كما هو</span></li><li style="--vc:var(--mul)"><b>اضرب</b><span>إشارة ÷ تصبح ×</span></li><li style="--vc:var(--flip)"><b>اقلب</b><span>الكسر الثاني: البسط مكان المقام</span></li></ol>
   <p class="rnote">أي: نضرب الأول في <b>مقلوب</b> الثاني، ونختصر قبل أن نضرب.<br>وإذا قسمنا على عدد صحيح، فهو كسرٌ مقامه ${ar(1)} مخفي، يراه الأبطال فقط: ${ar(3)} = <span class="fr"><span class="nu">${ar(3)}</span><span class="bar"></span><span class="de">${ar(1)}</span></span></p></div>`;
 
@@ -829,7 +829,7 @@ function station1() {
   stepper($("#step1"), S1, 0);
   /* 1. pizza story: 3 ÷ 1/2 */
   const p1 = panel(body, 1, "حفلة البيتزا");
-  p1.insertAdjacentHTML("beforeend", `<p class="story">حضّر الروبوت قسّوم <b>٣ بيتزات</b> لحفلة الصف، وقطّع بقطّاعته كل بيتزا إلى نصفين. كل طالب يأكل <b>نصف بيتزا</b>. كم طالبًا يأكل؟</p>
+  p1.insertAdjacentHTML("beforeend", `<p class="story">حضّر بطل القسمة <b>٣ بيتزات</b> لحفلة الصف، وقطّع بقطّاعته كل بيتزا إلى نصفين. كل طالب يأكل <b>نصف بيتزا</b>. كم طالبًا يأكل؟</p>
     <div class="foods">${food("pizza", 2, [1, 1])}${food("pizza", 2, [1, 1])}${food("pizza", 2, [1, 1])}</div>
     <p class="cap">ثلاث بيتزات، كل واحدة مقسّمة إلى قطعتين متساويتين</p>
     <div class="center"><span class="count">عددت: <b>٠</b></span></div>`);
@@ -862,7 +862,7 @@ function station1() {
   function ex2() {
     stepper($("#step1"), S1, 2);
     const p3 = panel(body, 3, "كسر ÷ كسر");
-    p3.insertAdjacentHTML("beforeend", `<p class="story">بقي نصف بيتزا. يريد قسّوم تقطيعه قطعًا، كل قطعة <b>ربع بيتزا</b>. كم قطعة نحصل عليها؟ اضغط على القطع لتعدّها.</p>
+    p3.insertAdjacentHTML("beforeend", `<p class="story">بقي نصف بيتزا. يريد بطل القسمة تقطيعه قطعًا، كل قطعة <b>ربع بيتزا</b>. كم قطعة نحصل عليها؟ اضغط على القطع لتعدّها.</p>
       <div class="foods">${food("pizza", 4, [1, 1, 0, 0], "big")}</div>
       <p class="cap">بيتزا مقسّمة إلى ٤ قطع متساوية، الملوّن منها قطعتان (نصف البيتزا)</p>
       <div class="center"><span class="count">عددت: <b>٠</b></span></div>`);
@@ -883,7 +883,7 @@ function station1() {
   function ex3() {
     stepper($("#step1"), S1, 3);
     const p4 = panel(body, 4, "كسر ÷ عدد صحيح");
-    p4.insertAdjacentHTML("beforeend", `<p class="story">عند قسّوم <b>نصف كعكة</b>، ويريد أن يقسمه بالتساوي على <b>٣ أصدقاء</b>. كم يأخذ كل صديق من الكعكة؟</p>
+    p4.insertAdjacentHTML("beforeend", `<p class="story">عند بطل القسمة <b>نصف كعكة</b>، ويريد أن يقسمه بالتساوي على <b>٣ أصدقاء</b>. كم يأخذ كل صديق من الكعكة؟</p>
       <div class="foods" id="cakeBox">${food("cake", 2, [1, 0], "big")}</div>
       <p class="cap" id="cakeCap">كعكة مقسّمة إلى قطعتين متساويتين، الملوّن منها قطعة واحدة</p>
       <div class="center"><button type="button" class="btn primary sm" id="cutBtn">قسّم النصف على ٣</button></div>`);
@@ -1056,7 +1056,7 @@ function cancelEngine(row, cells, o) {
 const S2 = ["المثال الأول", "المثال الثاني"];
 const CX = [
   { A: { n: 4, d: 9 }, B: { n: 2, d: 3 }, pairs: [[0, 3], [2, 1]], story: `أوجد ناتج القسمة، وراقب كيف يجعل الاختصار الأعداد صغيرة.` },
-  { A: { n: 6, w: true }, B: { n: 3, d: 4 }, pairs: [[0, 3]], story: `شريط زينة لحفلة البيتزا طوله <b>٦ أمتار</b>، يقصّه قسّوم قطعًا طول كل منها <b>${f(3, 4)} متر</b>. كم قطعة يحصل عليها؟`, unit: n => piecesWord(n) }
+  { A: { n: 6, w: true }, B: { n: 3, d: 4 }, pairs: [[0, 3]], story: `شريط زينة لحفلة البيتزا طوله <b>٦ أمتار</b>، يقصّه بطل القسمة قطعًا طول كل منها <b>${f(3, 4)} متر</b>. كم قطعة يحصل عليها؟`, unit: n => piecesWord(n) }
 ];
 function station2() {
   showOnly("st2");
@@ -1109,7 +1109,7 @@ function station2() {
         if (G && !RM) gsap.from($$(".rest > *", row), { x: -16, autoAlpha: 0, stagger: .12, duration: .45 });
         sparkle($(".rest", row)); good();
         const g = gcd(orig[0], orig[1]);
-        ask.innerHTML = `<p class="calc">${X.A.w ? `بعد الاختصار نضرب: ${ar(cells[0].val)} × ${ar(cells[2].val)} = ${ar(p2)}` : `بعد الاختصار: البسط ${ar(cells[0].val)} × ${ar(cells[2].val)} = ${ar(p2)}، والمقام ${ar(cells[1].val)} × ${ar(cells[3].val)} = ${ar(q2)}`}.<br>بدون اختصار كنا سنحسب ${f(orig[0], orig[1])} ثم نبسّطه بالقسمة على ${ar(g)}. الاختصار أسهل!</p>${X.unit ? `<p class="story" style="text-align:center">يحصل قسّوم على <b>${X.unit(p2)}</b>.</p>` : ""}`;
+        ask.innerHTML = `<p class="calc">${X.A.w ? `بعد الاختصار نضرب: ${ar(cells[0].val)} × ${ar(cells[2].val)} = ${ar(p2)}` : `بعد الاختصار: البسط ${ar(cells[0].val)} × ${ar(cells[2].val)} = ${ar(p2)}، والمقام ${ar(cells[1].val)} × ${ar(cells[3].val)} = ${ar(q2)}`}.<br>بدون اختصار كنا سنحسب ${f(orig[0], orig[1])} ثم نبسّطه بالقسمة على ${ar(g)}. الاختصار أسهل!</p>${X.unit ? `<p class="story" style="text-align:center">يحصل بطل القسمة على <b>${X.unit(p2)}</b>.</p>` : ""}`;
         say(`${praise()} الناتج ${q2 === 1 ? ar(p2) : f(p2, q2)}${X.unit ? ` أي ${X.unit(p2)}` : ""}.`, "ok");
         if (i + 1 < CX.length) nextBtn(body, "المثال الثاني", () => example(i + 1));
         else {
@@ -1124,7 +1124,7 @@ function station2() {
 /* ================= station 3: worksheet (10 marks) ================= */
 const QUICK = [
   { q: `صح أم خطأ: لقسمة كسرين نضرب الكسر الأول في مقلوب الكسر الثاني.`, opts: ["صح", "خطأ"], a: 0, txt: true,
-    hint: `تذكّر كلمات قسّوم: ثبّت، اضرب، اقلب.`,
+    hint: `تذكّر كلمات بطل القسمة: ثبّت، اضرب، اقلب.`,
     why: `صح. نثبّت الأول، ونحوّل القسمة إلى ضرب، ونقلب الثاني.` },
   { q: `مقلوب الكسر ${f(3, 7)} هو:`, opts: [[7, 3], [3, 7], [1, 3], [4, 7]], a: 0,
     hint: `في المقلوب يتبادل البسط والمقام مكانيهما.`,
@@ -1140,7 +1140,7 @@ const QUICK = [
     why: `خطأ. العدد ${ar(4)} = ${fS(4, 1)}، وعند القلب يصير ${fS(1, 4)}.` }
 ];
 const PROB = [
-  { A: { n: 3, w: true }, B: { n: 1, d: 4 }, story: `عند قسّوم ٣ بيتزات، يقطّعها قطعًا، كل قطعة ${f(1, 4)} بيتزا. كم قطعة يحصل عليها؟`, unit: piecesWord },
+  { A: { n: 3, w: true }, B: { n: 1, d: 4 }, story: `عند بطل القسمة ٣ بيتزات، يقطّعها قطعًا، كل قطعة ${f(1, 4)} بيتزا. كم قطعة يحصل عليها؟`, unit: piecesWord },
   { A: { n: 6, d: 7 }, B: { n: 3, w: true }, story: `أوجد الناتج في أبسط صورة:` },
   { A: { n: 2, d: 3 }, B: { n: 5, d: 7 }, story: `أوجد الناتج في أبسط صورة:` },
   { A: { n: 5, d: 6 }, B: { n: 10, d: 9 }, story: `أوجد الناتج في أبسط صورة:` },
@@ -1202,11 +1202,11 @@ function finishQ(card, pts, solHtml, kind) {
 }
 /* the helper may help 3 times in the whole worksheet; seeing the same hint again is free; hints never cost marks */
 const HINTS_MAX = 3;
-function hintLabel() { return W.hints > 0 ? `${IC.bulb} ساعدني يا قسّوم <b class="hleft">${ar(W.hints)}</b>` : `${IC.bulb} انتهت مساعدات قسّوم`; }
+function hintLabel() { return W.hints > 0 ? `${IC.bulb} ساعدني يا بطل القسمة <b class="hleft">${ar(W.hints)}</b>` : `${IC.bulb} انتهت مساعدات بطل القسمة`; }
 function hintBtn(card, getHint, keyFn) {
   const f2 = el("div", "qfoot");
   const b = el("button", "tipbtn", hintLabel()); b.type = "button";
-  b.setAttribute("aria-label", W.hints > 0 ? `ساعدني يا قسّوم، بقي ${ar(W.hints)}` : "انتهت المساعدات");
+  b.setAttribute("aria-label", W.hints > 0 ? `ساعدني يا بطل القسمة، بقي ${ar(W.hints)}` : "انتهت المساعدات");
   b.disabled = W.hints <= 0 && !W.hinted[keyFn()];
   b.onclick = () => {
     const key = keyFn();
@@ -1216,7 +1216,7 @@ function hintBtn(card, getHint, keyFn) {
     }
     sfx.tap(); getHint();
     b.innerHTML = hintLabel();
-    b.setAttribute("aria-label", W.hints > 0 ? `ساعدني يا قسّوم، بقي ${ar(W.hints)}` : "انتهت المساعدات");
+    b.setAttribute("aria-label", W.hints > 0 ? `ساعدني يا بطل القسمة، بقي ${ar(W.hints)}` : "انتهت المساعدات");
     if (G && !RM) gsap.fromTo(b.querySelector(".hleft") || b, { scale: 1.4 }, { scale: 1, duration: .4, ease: "back.out(3)" });
   };
   f2.appendChild(b); card.appendChild(f2);
@@ -1239,7 +1239,7 @@ function quickQ(Q) {
     };
     o.appendChild(b);
   });
-  say(W.i === 0 ? `ورقة العمل يا ${nm()}! أستطيع مساعدتك ${ar(3)} مرات فقط بتلميح، فاضغط «ساعدني يا قسّوم» حين تحتاجني.` : `السؤال ${ar(W.i + 1)}. اقرأه جيدًا.`);
+  say(W.i === 0 ? `ورقة العمل يا ${nm()}! أستطيع مساعدتك ${ar(3)} مرات فقط بتلميح، فاضغط «ساعدني يا بطل القسمة» حين تحتاجني.` : `السؤال ${ar(W.i + 1)}. اقرأه جيدًا.`);
 }
 function probQ(P) {
   const A = P.A, B = P.B, Bn = B.w ? 1 : B.d, Bd = B.n; /* reciprocal of B: Bn/Bd */
