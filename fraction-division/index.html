@@ -694,7 +694,7 @@ const ART = {
 const MCOL = { 1: "#ffcd56", 2: "var(--pen)", 3: "var(--flip)" };
 const MENU = [
   { id: 1, no: 1, t: "التذكير والأمثلة", s: "حكاية البيتزا، والقاعدة، وسحر الاختصار" },
-  { id: 3, no: 2, t: "ورقة العمل", s: "ورقة عمل من ١٠ درجات، وبطل القسمة يساعدك ٣ مرات" }
+  { id: 3, no: 2, t: "ورقة العمل", s: "حلّ المسائل، وبطل القسمة يساعدك ٣ مرات" }
 ];
 let cur = "menu";
 function showOnly(id) {
@@ -1181,7 +1181,7 @@ function qCard(title, sub) {
   const ws = $("#ws"); ws.innerHTML = "";
   if (W.i === 0) ws.insertAdjacentHTML("beforeend", `<div class="sec"><h3>الجزء الأول: أسئلة سريعة</h3><small>بلا حل، اختر الإجابة</small></div>`);
   if (W.i === 5) ws.insertAdjacentHTML("beforeend", `<div class="sec"><h3>الجزء الثاني: مسائل</h3><small>حلّها خطوة خطوة</small></div>`);
-  const card = el("div", "panel", `<div class="qh"><span class="qn">${ar(W.i + 1)}</span><p class="qt">${title}${sub ? `<small>${sub}</small>` : ""}</p><span class="marks">درجة واحدة</span></div>`);
+  const card = el("div", "panel", `<div class="qh"><span class="qn">${ar(W.i + 1)}</span><p class="qt">${title}${sub ? `<small>${sub}</small>` : ""}</p></div>`);
   ws.appendChild(card);
   if (G && !RM) gsap.from(card, { y: 24, autoAlpha: 0, duration: .5 });
   track();
@@ -1191,8 +1191,7 @@ function finishQ(card, pts, solHtml, kind) {
   W.res[W.i] = { pts };
   save();
   card.classList.add(pts === 1 ? "right" : pts > 0 ? "half" : "wrong");
-  $(".marks", card).textContent = pts === 1 ? "درجة واحدة" : pts > 0 ? "نصف درجة" : "صفر";
-  const s = el("div", "sol " + kind, solHtml); card.appendChild(s);
+    const s = el("div", "sol " + kind, solHtml); card.appendChild(s);
   track();
   const nx = el("div", "qfoot");
   const b = el("button", "btn primary", W.i < 9 ? `السؤال التالي ${IC.next}` : `أرني النتيجة ${IC.next}`); b.type = "button";
