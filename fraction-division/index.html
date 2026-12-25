@@ -1425,7 +1425,7 @@ function numPad(host, boxes, onEnter) {
 
 /* ================= honour board: the class's top worksheet marks from أ. ريم's sheet (first names only) ================= */
 const HBS_KEY = "fracDivHonorShared:" + location.pathname;
-const firstName = n => String(n || "").trim().split(/\s+/)[0].slice(0, 20);
+const firstName=n=>{const w=String(n||"").replace(/^'/,"").trim().split(/\s+/).filter(x=>x&&!/\.$/.test(x)&&!/^(دكتور|الدكتور|أستاذ|الأستاذ|أستاذة|الأستاذة)$/.test(x));if(!w.length)return "";return ((/^(عبد|أبو|ابو)$/.test(w[0])&&w[1])?w[0]+" "+w[1]:w[0]).slice(0,20)};
 function sharedLoad() { try { const d = JSON.parse(localStorage.getItem(HBS_KEY)); return Array.isArray(d) ? d : null; } catch (e) { return null; } }
 function withMine(l) {
   const L = lockGet(); if (!L) return l;
