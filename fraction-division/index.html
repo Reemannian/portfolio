@@ -1426,7 +1426,7 @@ function numPad(host, boxes, onEnter) {
 
 /* ================= honour board: the class's top worksheet marks from أ. ريم's sheet (first names only) ================= */
 const HBS_KEY = "fracDivHonorShared:" + location.pathname;
-const firstName=n=>{const w=String(n||"").replace(/^'/,"").trim().split(/\s+/).filter(x=>x&&!/\.$/.test(x)&&!/^(دكتور|الدكتور|أستاذ|الأستاذ|أستاذة|الأستاذة)$/.test(x));if(!w.length)return "";return ((/^(عبد|أبو|ابو)$/.test(w[0])&&w[1])?w[0]+" "+w[1]:w[0]).slice(0,20)};
+const firstName=n=>{const w=String(n||"").replace(/^'/,"").trim().split(/\s+/).filter(x=>x&&!/\.$/.test(x)&&!/^(دكتور|الدكتور|أستاذ|الأستاذ|أستاذة|الأستاذة|معلم|المعلم|معلمة|المعلمة)$/.test(x));if(!w.length)return "";return ((/^(عبد|أبو|ابو)$/.test(w[0])&&w[1])?w[0]+" "+w[1]:w[0]).slice(0,20)};
 function sharedLoad() { try { const d = JSON.parse(localStorage.getItem(HBS_KEY)); return Array.isArray(d) ? d : null; } catch (e) { return null; } }
 function withMine(l) {
   const L = lockGet(); if (!L) return l;
@@ -1434,10 +1434,12 @@ function withMine(l) {
   if (l.some(x => x.n === me && x.s === sc)) return l;
   return l.concat([{ n: me, s: sc, at: L.at || 0 }]).sort((a, b) => b.s - a.s || a.at - b.at).slice(0, 10);
 }
+/* the teacher's own tries never go on the board */
+const TEACHER=/^(ريم|رين)$/;
 /* keep one line per first name (best mark), only marks of ٨ and above, and only the two highest marks */
 function topTwo(l) {
   const best = {};
-  l.forEach(x => { if (!x || !x.n) return; const b = best[x.n]; if (!b || x.s > b.s || (x.s === b.s && x.at < b.at)) best[x.n] = x; });
+  l.forEach(x => { if (!x || !x.n || TEACHER.test(x.n)) return; const b = best[x.n]; if (!b || x.s > b.s || (x.s === b.s && x.at < b.at)) best[x.n] = x; });
   const a = Object.values(best).filter(x => x.s >= 8);
   const vals = [...new Set(a.map(x => x.s))].sort((p, q) => q - p).slice(0, 2);
   return a.filter(x => vals.includes(x.s)).map(x => ({ ...x, rk: vals.indexOf(x.s) + 1 })).sort((p, q) => q.s - p.s || p.at - q.at);
