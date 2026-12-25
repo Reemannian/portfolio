@@ -699,11 +699,11 @@ function showMenu(){
   stopTimer();
   $("#game").hidden=true;$("#final").hidden=true;$("#menu").hidden=false;S.hintFn=null;S.mode=null;$("#timerPill").hidden=true;setHintLabel();
   $("#menuTitle").textContent=S.name?`ماذا تريد أن تلعب يا ${S.name}؟`:"ماذا تريد أن تلعب؟";
-  const hb=honorList();
   $("#modes").innerHTML=`
     <button type="button" class="mode" data-mode="rem"><span class="art">${ART_REM}</span><strong>تذكير سريع مع هندوس</strong><small>التعريف والشكل، وخواص شبه المنحرف متساوي الساقين وقائم الزاوية، وفرز الأشكال.</small></button>
     <button type="button" class="mode" data-mode="quiz"><span class="art">${ART_QUIZ}</span><strong>ورقة العمل</strong><small>ورقة عمل بكتاب مفتوح: اختر، وصح أم خطأ، ثم أوجد الزوايا. لك ربع ساعة.</small></button>`
-    +(hb.length?`<div style="grid-column:1/-1">${honorHTML(hb)}</div>`:"");
+    +`<div class="hbSlot" style="grid-column:1/-1">${honorHTML()}</div>`;
+  refreshHonor();
   const lk=getLock();
   if(lk){const b=$('#modes .mode[data-mode="quiz"]');b.querySelector("strong").textContent="نتيجة ورقة العمل";b.querySelector("small").textContent=`سُلّمت ورقة العمل على هذا الجهاز، والدرجة ${ar(lk.score)} من ${ar(10)}. اضغط لمراجعة الإجابات.`}
   else if(S.pending){const b=$('#modes .mode[data-mode="quiz"]');b.querySelector("strong").textContent="أكمل ورقة العمل";b.querySelector("small").textContent=`إجاباتك محفوظة والوقت مستمر: بقي ${clock(QUIZ_SECS-(Date.now()-S.pending.startedAt)/1000)}.`}
@@ -1317,8 +1317,9 @@ function sendResults(windowTitle){
 window.addEventListener('online',flushResults);
 flushResults();
 
-/* ---------- honour board (kept on this device) ---------- */
+/* ---------- honour board: shared for the class from أ. ريم's sheet (first names only), this device as fallback ---------- */
 const HB_KEY="trapHonor:"+location.pathname;
+const HBS_KEY="trapHonorShared:"+location.pathname;
 function honorList(){try{return JSON.parse(localStorage.getItem(HB_KEY))||[]}catch(e){return []}}
 function addHonor(name,score,took){
   const at=Date.now(),l=honorList();l.push({name:name.slice(0,20),score,took,at});
@@ -1326,11 +1327,49 @@ function addHonor(name,score,took){
   S.hbAt=at;
   try{localStorage.setItem(HB_KEY,JSON.stringify(l.slice(0,10)))}catch(e){}
 }
-function honorHTML(l){
-  const mm=t=>clock(t);
-  return `<section class="honor" aria-labelledby="hbT"><h3 id="hbT"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0z" fill="#ffd84a" stroke="#1b2a57" stroke-width="1.6"/><path d="M7 5H4v1a3 3 0 0 0 3 3M17 5h3v1a3 3 0 0 1-3 3" fill="none" stroke="#1b2a57" stroke-width="1.6"/><path d="M12 12v4M8 20h8l-1-4H9z" fill="#ffd84a" stroke="#1b2a57" stroke-width="1.6" stroke-linejoin="round"/></svg>لوحة الشرف</h3>
-    <p class="note" style="margin:0">أعلى الدرجات على هذا الجهاز، وعند التساوي يتقدّم الأسرع.</p>
-    <ol>${l.map((x,i)=>`<li class="${x.at===S.hbAt?"me":""}"><span class="rk">${ar(i+1)}</span><span>${esc(x.name)}</span><span class="sc">${ar(x.score)} <small style="font-size:13px;color:var(--soft)">من ${ar(10)}</small></span><span class="tm" dir="ltr">${mm(x.took)}</span></li>`).join("")}</ol></section>`;
+const firstName=n=>String(n||"").trim().split(/\s+/)[0].slice(0,20);
+function sharedLoad(){try{const d=JSON.parse(localStorage.getItem(HBS_KEY));return Array.isArray(d)?d:null}catch(e){return null}}
+/* add this device's own handed-in result if the sheet doesn't list it yet (it was sent a moment earlier) */
+function withMine(l){
+  const lk=getLock();if(!lk)return l;
+  const me=firstName(lk.name);
+  if(l.some(x=>x.n===me&&x.s===lk.score))return l;
+  const out=l.concat([{n:me,s:lk.score,of:10,at:lk.at}]);
+  out.sort((a,b)=>b.s-a.s||a.at-b.at);
+  return out.slice(0,10);
+}
+function honorHTML(){
+  const shared=sharedLoad();
+  const trophy=`<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0z" fill="#ffd84a" stroke="#1b2a57" stroke-width="1.6"/><path d="M7 5H4v1a3 3 0 0 0 3 3M17 5h3v1a3 3 0 0 1-3 3" fill="none" stroke="#1b2a57" stroke-width="1.6"/><path d="M12 12v4M8 20h8l-1-4H9z" fill="#ffd84a" stroke="#1b2a57" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  let rows,note;
+  if(shared){
+    const l=withMine(shared);if(!l.length)return "";
+    const lk=getLock(),me=lk?firstName(lk.name):null;let marked=false;
+    rows=l.map((x,i)=>{const mine=!marked&&!!me&&x.n===me&&x.s===lk.score;if(mine)marked=true;
+      return `<li class="${mine?"me":""}"><span class="rk">${ar(i+1)}</span><span>${esc(x.n)}</span><span class="sc">${ar(x.s)} <small style="font-size:13px;color:var(--soft)">من ${ar(x.of||10)}</small></span><span></span></li>`}).join("");
+    note="أعلى الدرجات في ورقة العمل، وعند التساوي يتقدّم الأسبق.";
+  }else{
+    const l=honorList();if(!l.length)return "";
+    rows=l.map((x,i)=>`<li class="${x.at===S.hbAt?"me":""}"><span class="rk">${ar(i+1)}</span><span>${esc(firstName(x.name))}</span><span class="sc">${ar(x.score)} <small style="font-size:13px;color:var(--soft)">من ${ar(10)}</small></span><span class="tm" dir="ltr">${clock(x.took)}</span></li>`).join("");
+    note="أعلى الدرجات على هذا الجهاز، وعند التساوي يتقدّم الأسرع.";
+  }
+  return `<section class="honor" aria-labelledby="hbT"><h3 id="hbT">${trophy}لوحة الشرف</h3><p class="note" style="margin:0">${note}</p><ol>${rows}</ol></section>`;
+}
+function paintHonor(){$$(".hbSlot").forEach(el=>{el.innerHTML=honorHTML()})}
+let hbBusy=false;
+async function refreshHonor(){
+  if(!RESULTS_URL||hbBusy||navigator.onLine===false)return;
+  hbBusy=true;
+  try{
+    const r=await fetch(RESULTS_URL+"?board=1&game="+encodeURIComponent(GAME_TITLE)+"&win="+encodeURIComponent("ورقة العمل"),{cache:"no-store"});
+    const d=await r.json();
+    if(d&&Array.isArray(d.list)){
+      const l=d.list.filter(x=>x&&typeof x.n==="string"&&Number.isFinite(x.s)).slice(0,10).map(x=>({n:firstName(x.n),s:x.s,of:Number(x.of)||10,at:Number(x.at)||0}));
+      try{localStorage.setItem(HBS_KEY,JSON.stringify(l))}catch(e){}
+      paintHonor();
+    }
+  }catch(e){/* old sheet code or offline: keep what is shown */}
+  finally{hbBusy=false}
 }
 
 /* ---------- certificate + review ---------- */
@@ -1373,10 +1412,11 @@ function showFinal(again){
       ${again?`<p class="note" style="margin:0">تُسلَّم ورقة العمل مرة واحدة من كل جهاز. يمكنك مراجعة إجاباتك أدناه، والتدرّب في التذكير السريع متى شئت.</p>`:""}<div class="actions" style="justify-content:center"><button type="button" class="btn primary" id="again">التذكير السريع</button><button type="button" class="btn" id="toMenu">القائمة</button></div>
     </div>
     <div style="display:grid;gap:14px;margin-top:18px">
-      ${honorHTML(honorList())}
+      <div class="hbSlot">${honorHTML()}</div>
       <section class="card"><div class="ptitle"><span class="sym" style="--c:var(--c2)">✓</span><div><h3>مراجعة الإجابات</h3><p>قارن إجابتك بالإجابة الصحيحة، واقرأ السبب.</p></div></div><div class="review">${review}</div></section>
     </div>`;
   $("#final").hidden=false;window.scrollTo({top:0});
+  refreshHonor();setTimeout(refreshHonor,5000);
   if(again){bq(`سلّمتَ ورقة العمل هذه من قبل، ودرجتك ${ar(sc)} من ${ar(max)}. راجع إجاباتك أو تدرّب في التذكير السريع.`);S.hintFn=null;
     $("#again").addEventListener("click",()=>startRem());$("#toMenu").addEventListener("click",()=>{S.mode=null;showMenu()});return}
   sfx.win();
