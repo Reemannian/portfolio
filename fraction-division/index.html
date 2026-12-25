@@ -1365,7 +1365,7 @@ function probQ(P) {
 }
 
 /* ---------- إرسال النتائج إلى جدول أ. ريم ---------- */
-const RESULTS_URL='https://script.google.com/macros/s/AKfycbwIf73Anels_eRdBxNrn2VBsQ8VsSAadfW29H1EbreUQEgzvwQmMv1V4ybQhjs11hs9Sw/exec'; // فارغ = لا يُرسل شيء
+const RESULTS_URL='https://script.google.com/macros/s/AKfycbzohQEuxxvNtpHD15CYoICGH1I709eaYLUyM_maWGKx9xrNWlqY5wtOa8xqOOIm544a0Q/exec'; // فارغ = لا يُرسل شيء
 const GAME_TITLE='قسمة الكسور العادية';
 const RQ_KEY='reemResults:'+location.pathname;
 function rqLoad(){try{return JSON.parse(localStorage.getItem(RQ_KEY))||[]}catch(e){return []}}
@@ -1452,7 +1452,7 @@ async function refreshHonor() {
     const d = await r.json();
     if (d && Array.isArray(d.list)) {
       const l = d.list.filter(x => x && typeof x.n === "string" && Number.isFinite(x.s)).slice(0, 10)
-        .map(x => ({ n: firstName(x.n), s: Math.round(Math.max(0, Math.min(10, x.s)) * 2) / 2, at: Number(x.at) || 0 }));
+        .map(x => ({ n: firstName(x.n), s: Math.round(Math.max(0, Math.min(10, x.s)) * 2) / 2, at: Number(x.at) || 0 })).filter(x => x.n);
       try { localStorage.setItem(HBS_KEY, JSON.stringify(l)); } catch (e) {}
       paintHonor();
     }
