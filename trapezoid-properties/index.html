@@ -332,6 +332,7 @@ input[type=range]{width:100%;height:34px;accent-color:var(--ink)}
 .honor li.me{outline:3px solid var(--mark)}
 .honor li .sc{font-family:var(--f-display);font-size:20px}
 .honor li .tm{font-size:13px;color:var(--soft)}
+.honor li.r1 .rk{background:var(--sun)} .honor li.r2 .rk{background:#d9dfee}
 .modal .gate{position:absolute;inset:auto 0 0 0;height:100%;pointer-events:none;opacity:.08}
 .resume{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -1338,22 +1339,25 @@ function withMine(l){
   out.sort((a,b)=>b.s-a.s||a.at-b.at);
   return out.slice(0,10);
 }
+/* keep one line per first name (best mark), only marks of ٨ and above, and only the two highest marks */
+function topTwo(l){
+  const best={};
+  l.forEach(x=>{if(!x||!x.n)return;const b=best[x.n];if(!b||x.s>b.s||(x.s===b.s&&x.at<b.at))best[x.n]=x});
+  const a=Object.values(best).filter(x=>x.s>=8);
+  const vals=[...new Set(a.map(x=>x.s))].sort((p,q)=>q-p).slice(0,2);
+  return a.filter(x=>vals.includes(x.s)).map(x=>({...x,rk:vals.indexOf(x.s)+1})).sort((p,q)=>q.s-p.s||p.at-q.at);
+}
 function honorHTML(){
   const shared=sharedLoad();
   const trophy=`<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0z" fill="#ffd84a" stroke="#1b2a57" stroke-width="1.6"/><path d="M7 5H4v1a3 3 0 0 0 3 3M17 5h3v1a3 3 0 0 1-3 3" fill="none" stroke="#1b2a57" stroke-width="1.6"/><path d="M12 12v4M8 20h8l-1-4H9z" fill="#ffd84a" stroke="#1b2a57" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
-  let rows,note;
-  if(shared){
-    const l=withMine(shared);if(!l.length)return "";
-    const lk=getLock(),me=lk?firstName(lk.name):null;let marked=false;
-    rows=l.map((x,i)=>{const mine=!marked&&!!me&&x.n===me&&x.s===lk.score;if(mine)marked=true;
-      return `<li class="${mine?"me":""}"><span class="rk">${ar(i+1)}</span><span>${esc(x.n)}</span><span class="sc">${ar(x.s)} <small style="font-size:13px;color:var(--soft)">من ${ar(x.of||10)}</small></span><span></span></li>`}).join("");
-    note="أعلى الدرجات في ورقة العمل، وعند التساوي يتقدّم الأسبق.";
-  }else{
-    const l=honorList();if(!l.length)return "";
-    rows=l.map((x,i)=>`<li class="${x.at===S.hbAt?"me":""}"><span class="rk">${ar(i+1)}</span><span>${esc(firstName(x.name))}</span><span class="sc">${ar(x.score)} <small style="font-size:13px;color:var(--soft)">من ${ar(10)}</small></span><span class="tm" dir="ltr">${clock(x.took)}</span></li>`).join("");
-    note="أعلى الدرجات على هذا الجهاز، وعند التساوي يتقدّم الأسرع.";
-  }
-  return `<section class="honor" aria-labelledby="hbT"><h3 id="hbT">${trophy}لوحة الشرف</h3><p class="note" style="margin:0">${note}</p><ol>${rows}</ol></section>`;
+  const lk=getLock(),me=lk?firstName(lk.name):null;
+  let l;
+  if(shared)l=topTwo(withMine(shared));
+  else{const own=honorList();if(!own.length)return "";l=topTwo(own.map(x=>({n:firstName(x.name),s:x.score,of:10,at:x.at})))}
+  let marked=false;
+  const rows=l.map(x=>{const mine=!marked&&!!me&&x.n===me&&lk&&x.s===lk.score;if(mine)marked=true;
+    return `<li class="r${x.rk}${mine?" me":""}"><span class="rk">${ar(x.rk)}</span><span>${esc(x.n)}</span><span class="sc">${ar(x.s)} <small style="font-size:13px;color:var(--soft)">من ${ar(10)}</small></span><span></span></li>`}).join("");
+  return `<section class="honor" aria-labelledby="hbT"><h3 id="hbT">${trophy}لوحة الشرف</h3><p class="note" style="margin:0">${l.length?"مَن حصل على ٨ فما فوق في ورقة العمل، بأعلى درجتين.":"لم يصل أحد إلى ٨ بعد. كن أول من يدخل لوحة الشرف!"}</p>${l.length?`<ol>${rows}</ol>`:""}</section>`;
 }
 function paintHonor(){$$(".hbSlot").forEach(el=>{el.innerHTML=honorHTML()})}
 let hbBusy=false;
